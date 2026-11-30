@@ -15,7 +15,9 @@ async function getCompanies(limit: number): Promise<CompanyCard[]> {
   if (isBuild()) return [];
 
   try {
-    const res = await fetchServerApi(`/company/list?limitItems=${limit}`);
+    const res = await fetchServerApi(`/company/list?limitItems=${limit}`, {
+      next: { revalidate: 60 },
+    });
     if (!res.ok) return [];
     const data = (await res.json()) as { code?: string; companyList?: CompanyCard[] };
     if (data?.code !== "success") return [];

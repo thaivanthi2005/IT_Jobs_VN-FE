@@ -14,7 +14,7 @@ async function getFeaturedJobs(limit: number): Promise<{ jobs: JobCard[]; total:
   if (isBuild()) return { jobs: [], total: 0 };
 
   try {
-    const res = await fetchServerApi("/search?page=1");
+    const res = await fetchServerApi("/search?page=1", { next: { revalidate: 60 } });
     if (!res.ok) return { jobs: [], total: 0 };
     const data = (await res.json()) as SearchResult & { code?: string };
     if (data?.code !== "success") return { jobs: [], total: 0 };
