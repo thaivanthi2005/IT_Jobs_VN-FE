@@ -214,7 +214,7 @@ export const LogoMark3D = ({
       ref={canvasRef}
       aria-hidden="true"
       className={className}
-      style={{ width: size, height: size, display: "block" }}
+      style={{ width: size, height: size, display: "block", pointerEvents: "none" }}
     />
   );
 };

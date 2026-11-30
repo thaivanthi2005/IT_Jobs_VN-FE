@@ -40,6 +40,22 @@ export async function fetchServerApi(path: string, options?: RequestInit): Promi
     }
   }
 
-  throw new Error(`[fetchServerApi] Failed to fetch ${cleanPath}`);
+  console.warn(`[fetchServerApi] All fetch attempts failed for ${cleanPath}`);
+
+  // Trả về response an toàn để Server Component không bị crash khi điều hướng về trang chủ
+  return new Response(
+    JSON.stringify({
+      code: "error",
+      message: `Failed to fetch ${cleanPath}`,
+      jobs: [],
+      companyList: [],
+      totalPage: 0,
+      totalRecord: 0,
+    }),
+    {
+      status: 503,
+      headers: { "Content-Type": "application/json" },
+    }
+  );
 }
 
