@@ -40,6 +40,7 @@ export const menuList: MenuItem[] = [
           { name: "Hà Nội", link: "/search?city=H%C3%A0%20N%E1%BB%99i" },
           { name: "Đà Nẵng", link: "/search?city=%C4%90%C3%A0%20N%E1%BA%B5ng" },
           { name: "Hồ Chí Minh", link: "/search?city=H%E1%BB%93%20Ch%C3%AD%20Minh" },
+          { name: "Tất cả việc làm", link: "/search", desc: "Xem toàn bộ việc làm IT" },
         ],
       },
       {

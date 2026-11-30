@@ -50,9 +50,9 @@ export const DesktopMenu = ({ items }: { items: MenuItem[] }) => {
                 )}
               </Link>
             ) : hasMenu ? (
-              <button
-                type="button"
-                onClick={() => setOpenIndex(isOpen ? null : index)}
+              <Link
+                href={menu.link}
+                onClick={() => setOpenIndex(null)}
                 aria-expanded={isOpen}
                 aria-haspopup="true"
                 className={`group relative inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-2 text-[13.5px] font-semibold transition-colors duration-200 ${
@@ -78,7 +78,7 @@ export const DesktopMenu = ({ items }: { items: MenuItem[] }) => {
                       : "scale-x-0 group-hover:scale-x-100"
                   }`}
                 />
-              </button>
+              </Link>
             ) : (
               <Link
                 href={menu.link}
@@ -123,6 +123,7 @@ export const DesktopMenu = ({ items }: { items: MenuItem[] }) => {
                           <li key={`${column.title}-${leaf.name}`}>
                             <Link
                               href={leaf.link}
+                              onClick={() => setOpenIndex(null)}
                               className="group block rounded-md px-2 py-1.5 transition-colors duration-150 hover:bg-brand-50 dark:hover:bg-ink-800"
                             >
                               <span className="flex items-center gap-1.5">

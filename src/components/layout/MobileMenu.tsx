@@ -80,20 +80,29 @@ export const MobileMenu = ({
                 <li key={menu.name}>
                   {hasMenu ? (
                     <>
-                      <button
-                        type="button"
-                        onClick={() => setExpanded(isExpanded ? null : menu.name)}
-                        aria-expanded={isExpanded}
-                        className="flex w-full cursor-pointer items-center justify-between rounded-md px-3 py-2.5 text-left text-sm font-semibold text-ink-800 hover:bg-ink-100 dark:text-ink-100 dark:hover:bg-ink-800"
-                      >
-                        {menu.name}
-                        <FaChevronDown
-                          className={`text-[10px] text-ink-400 transition-transform duration-200 ${
-                            isExpanded ? "rotate-180" : ""
-                          }`}
-                          aria-hidden="true"
-                        />
-                      </button>
+                      <div className="flex items-center justify-between rounded-md hover:bg-ink-100 dark:hover:bg-ink-800">
+                        <Link
+                          href={menu.link}
+                          onClick={onClose}
+                          className="flex-1 px-3 py-2.5 text-sm font-semibold text-ink-800 dark:text-ink-100"
+                        >
+                          {menu.name}
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => setExpanded(isExpanded ? null : menu.name)}
+                          aria-expanded={isExpanded}
+                          aria-label={`Mở danh mục ${menu.name}`}
+                          className="p-3 text-ink-400 hover:text-ink-600 dark:hover:text-ink-200"
+                        >
+                          <FaChevronDown
+                            className={`text-[10px] transition-transform duration-200 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
+                      </div>
 
                       {isExpanded && (
                         <div className="mb-1 ml-3 mt-1 space-y-3 border-l border-ink-200 pl-3 dark:border-ink-700">
