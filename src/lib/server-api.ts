@@ -11,7 +11,8 @@ const PUBLIC_API_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.devjobs.c
  */
 export async function fetchServerApi(path: string, options?: RequestInit): Promise<Response> {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
-  const timeoutMs = 8000;
+  // Giảm timeout nội bộ xuống 2s để nếu mạng nội bộ không gọi được thì fallback sang HTTPS ngay, không để người dùng chờ lâu
+  const timeoutMs = 2000;
 
   // 1. Primary attempt: internal Docker network (or configured API_URL)
   try {
