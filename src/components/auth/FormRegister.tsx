@@ -17,6 +17,7 @@ export const FormRegister = ({ role = "user" }: { role?: "user" | "company" }) =
   const [resetCaptcha, setResetCaptcha] = useState(0);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [serverError, setServerError] = useState("");
+  const [captchaError, setCaptchaError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const isCompany = role === "company";
@@ -52,9 +53,10 @@ export const FormRegister = ({ role = "user" }: { role?: "user" | "company" }) =
     if (Object.keys(nextErrors).length > 0) return;
 
     if (!turnstileToken) {
-      setServerError("Vui lòng hoàn thành xác minh Captcha bên dưới!");
+      setCaptchaError("Vui lòng hoàn thành xác minh Captcha bên dưới!");
       return;
     }
+    setCaptchaError("");
 
     setSubmitting(true);
 
@@ -129,14 +131,25 @@ export const FormRegister = ({ role = "user" }: { role?: "user" | "company" }) =
       <TurnstileWidget
         onVerify={(token) => {
           setTurnstileToken(token);
-          setServerError("");
+          setCaptchaError("");
         }}
         onExpire={() => setTurnstileToken("")}
-        onError={() => {
+        onError={(code) => {
           setTurnstileToken("");
-          setServerError("Không thể tải Captcha, vui lòng làm mới trang!");
+          setCaptchaError(
+            code === "script-load"
+              ? "Không tải được Captcha (bị chặn mạng/adblock). Vui lòng tắt trình chặn và tải lại trang!"
+              : "Xác minh Captcha gặp lỗi, vui lòng thử lại!"
+          );
         }}
         resetSignal={resetCaptcha}
+      />
+      <CaptchaError
+        message={captchaError}
+        onRetry={() => {
+          setCaptchaError("");
+          setResetCaptcha((prev) => prev + 1);
+        }}
       />
 
       <button type="submit" disabled={submitting} className="btn-primary h-11 w-full">
@@ -155,6 +168,24 @@ const AuthError = ({ message }: { message: string }) =>
     >
       <FaCircleExclamation className="mt-0.5 shrink-0 text-[12px]" aria-hidden="true" />
       {message}
+    </div>
+  ) : null;
+
+const CaptchaError = ({ message, onRetry }: { message: string; onRetry: () => void }) =>
+  message ? (
+    <div
+      role="alert"
+      className="flex items-start gap-2.5 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-[12.5px] font-medium text-warning-700 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-300"
+    >
+      <FaCircleExclamation className="mt-0.5 shrink-0 text-[12px]" aria-hidden="true" />
+      <span className="flex-1">{message}</span>
+      <button
+        type="button"
+        onClick={onRetry}
+        className="shrink-0 font-semibold underline underline-offset-2 hover:no-underline"
+      >
+        Thử lại
+      </button>
     </div>
   ) : null;
 
