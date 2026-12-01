@@ -6,7 +6,7 @@ import { TURNSTILE_SITE_KEY } from "@/config/variable";
 interface TurnstileWidgetProps {
   onVerify: (token: string) => void;
   onExpire?: () => void;
-  onError?: () => void;
+  onError?: (code?: string) => void;
   resetSignal?: number;
   className?: string;
 }
@@ -81,6 +81,16 @@ export const TurnstileWidget = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
 
+  // Luôn giữ callback mới nhất mà không làm widget mount lại
+  const onVerifyRef = useRef(onVerify);
+  const onExpireRef = useRef(onExpire);
+  const onErrorRef = useRef(onError);
+  useEffect(() => {
+    onVerifyRef.current = onVerify;
+    onExpireRef.current = onExpire;
+    onErrorRef.current = onError;
+  });
+
   useEffect(() => {
     let isMounted = true;
 
@@ -91,19 +101,21 @@ export const TurnstileWidget = ({
         try {
           window.turnstile.remove(widgetIdRef.current);
         } catch {}
+        widgetIdRef.current = null;
       }
 
       try {
         const id = window.turnstile.render(containerRef.current, {
           sitekey: TURNSTILE_SITE_KEY,
           callback: (token: string) => {
-            if (isMounted) onVerify(token);
+            if (isMounted) onVerifyRef.current(token);
           },
           "expired-callback": () => {
-            if (isMounted) onExpire?.();
+            if (isMounted) onExpireRef.current?.();
           },
-          "error-callback": () => {
-            if (isMounted) onError?.();
+          "error-callback": (code?: string) => {
+            console.error("[Turnstile] error code:", code);
+            if (isMounted) onErrorRef.current?.(code);
           },
           theme: "auto",
         });
@@ -122,7 +134,7 @@ export const TurnstileWidget = ({
         widgetIdRef.current = null;
       }
     };
-  }, [onVerify, onExpire, onError]);
+  }, []); // chỉ mount một lần
 
   // Lắng nghe tín hiệu reset widget (khi đăng ký thất bại)
   useEffect(() => {
