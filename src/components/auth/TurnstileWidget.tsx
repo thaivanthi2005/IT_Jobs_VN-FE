@@ -31,6 +31,15 @@ declare global {
   }
 }
 
+/**
+ * Bật log để biết CHÍNH XÁC cái gì làm widget xoay lại.
+ * Tìm ra nguyên nhân xong thì đổi thành false.
+ */
+const DEBUG = true;
+const log = (...args: unknown[]) => {
+  if (DEBUG) console.log("[Turnstile]", new Date().toISOString().slice(11, 23), ...args);
+};
+
 const SCRIPT_ID = "cf-turnstile-script";
 const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
@@ -128,7 +137,6 @@ export const TurnstileWidget = ({
 }: TurnstileWidgetProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<string | null>(null);
-  const isMountedRef = useRef(true);
 
   // Luôn giữ callback mới nhất mà không làm widget mount lại
   const onVerifyRef = useRef(onVerify);
@@ -140,69 +148,78 @@ export const TurnstileWidget = ({
     onErrorRef.current = onError;
   });
 
-  /** Nạp script (nếu cần) rồi render widget. An toàn khi gọi lại nhiều lần. */
-  const renderWidget = useCallback(() => {
+  /**
+   * Nạp script (nếu cần) rồi render widget ĐÚNG MỘT LẦN.
+   * isCancelled: mỗi lần chạy effect có cờ riêng, nên React Strict Mode
+   * (mount → unmount → mount) không còn render đôi như khi dùng chung một ref.
+   */
+  const renderWidget = useCallback((isCancelled: () => boolean = () => false) => {
     loadTurnstileScript()
       .then(() => {
-        if (!isMountedRef.current || !containerRef.current || !window.turnstile) return;
-
-        if (widgetIdRef.current) {
-          try {
-            window.turnstile.remove(widgetIdRef.current);
-          } catch {}
-          widgetIdRef.current = null;
-        }
+        if (isCancelled() || !containerRef.current || !window.turnstile) return;
+        if (widgetIdRef.current) return; // đã có widget, không render thêm
 
         try {
           widgetIdRef.current = window.turnstile.render(containerRef.current, {
             sitekey: TURNSTILE_SITE_KEY,
             callback: (token: string) => {
-              if (isMountedRef.current) onVerifyRef.current(token);
+              log("verified");
+              if (!isCancelled()) onVerifyRef.current(token);
             },
             "expired-callback": () => {
-              if (isMountedRef.current) onExpireRef.current?.();
+              log("expired");
+              if (!isCancelled()) onExpireRef.current?.();
             },
             "error-callback": (code?: string) => {
               console.error("[Turnstile] error code:", code);
-              if (isMountedRef.current) onErrorRef.current?.(code);
+              if (!isCancelled()) onErrorRef.current?.(code);
             },
             theme: "auto",
           });
+          log("rendered", widgetIdRef.current);
         } catch (err) {
           console.error("[Turnstile] Render error:", err);
-          if (isMountedRef.current) onErrorRef.current?.("render-exception");
+          if (!isCancelled()) onErrorRef.current?.("render-exception");
         }
       })
       .catch((err: Error) => {
         console.error("[Turnstile] Script load error:", err.message);
-        if (isMountedRef.current) onErrorRef.current?.("script-load");
+        if (!isCancelled()) onErrorRef.current?.("script-load");
       });
   }, []);
 
   useEffect(() => {
-    isMountedRef.current = true;
-    renderWidget();
+    let cancelled = false;
+    log("mount");
+    renderWidget(() => cancelled);
 
     return () => {
-      isMountedRef.current = false;
+      cancelled = true;
+      log("unmount");
       if (widgetIdRef.current && window.turnstile) {
         try {
           window.turnstile.remove(widgetIdRef.current);
         } catch {}
-        widgetIdRef.current = null;
       }
+      widgetIdRef.current = null;
     };
   }, [renderWidget]); // chỉ mount một lần
 
-  // Tín hiệu reset (vd: đăng ký thất bại hoặc captcha lỗi)
+  // Tín hiệu reset (vd: đăng ký thất bại)
   useEffect(() => {
     if (resetSignal <= 0) return;
+    log("reset signal", resetSignal);
 
     if (widgetIdRef.current && window.turnstile) {
       try {
         window.turnstile.reset(widgetIdRef.current);
         return;
-      } catch {}
+      } catch {
+        // reset hỏng: gỡ widget cũ rồi render lại bên dưới
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {}
+      }
       widgetIdRef.current = null;
     }
 
@@ -216,4 +233,3 @@ export const TurnstileWidget = ({
     </div>
   );
 };
-
