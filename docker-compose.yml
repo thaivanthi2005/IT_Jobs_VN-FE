@@ -1,6 +1,5 @@
 # =====================================================================
 # docker-compose.yml - ITJobs Frontend (Next.js 15 Standalone)
-# Dùng khi muốn chạy riêng Frontend qua Docker
 # =====================================================================
 
 services:
@@ -26,12 +25,12 @@ services:
       NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.devjobs.click}
       NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-https://devjobs.click}
       NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-0x4AAAAAAF_MsZ0vt1mpZCng}
-      INTERNAL_API_URL: ${INTERNAL_API_URL:-http://host.docker.internal:4000}
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      INTERNAL_API_URL: http://itjobs-be:4000
     ports:
       # Chỉ lắng nghe trên 127.0.0.1 (localhost của host), ngăn chặn bypass Cloudflare từ Internet
       - "127.0.0.1:${PORT:-3000}:3000"
+    networks:
+      - itjobs-net
     healthcheck:
       test:
         [
@@ -50,3 +49,6 @@ services:
         max-size: "10m"
         max-file: "3"
 
+networks:
+  itjobs-net:
+    external: true
