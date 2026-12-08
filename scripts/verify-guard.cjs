@@ -9,7 +9,15 @@ const { SignJWT } = require("jose");
  * middleware's decision, following redirects so the final URL is what a browser
  * would land on.
  */
-const SECRET = new TextEncoder().encode(process.env.JWT_SECRET || "REDACTED_JWT_SECRET");
+/* Không được có giá trị mặc định ở đây. Một secret viết thẳng trong repo cho
+   phép bất kỳ ai đọc source tự ký token `role: "company"` và vào toàn bộ khu
+   quản trị doanh nghiệp. Script này chỉ dùng để kiểm thử route guard, nên nó
+   phải đọc đúng secret mà server đang chạy — không có secret nào khác. */
+if (!process.env.JWT_SECRET) {
+  console.error("Thiếu biến môi trường JWT_SECRET. Hãy export JWT_SECRET trước khi chạy script này.");
+  process.exit(1);
+}
+const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
 const sign = (role) =>
   new SignJWT({ id: "test", email: "t@t.t", role })
