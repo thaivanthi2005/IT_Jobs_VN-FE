@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Link from "next/link";
 import { FaArrowRight, FaCircleExclamation } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
 import { isValidEmail } from "@/lib/validation";
@@ -96,6 +97,15 @@ export const FormLogin = ({ role = "user" }: { role?: "user" | "company" }) => {
         error={errors.password}
         autoComplete="current-password"
       />
+
+      <div className="-mt-1 text-right">
+        <Link
+          href={role === "company" ? "/company/forgot-password" : "/user/forgot-password"}
+          className="text-[12px] font-semibold text-brand-600 hover:underline dark:text-brand-400"
+        >
+          Quên mật khẩu?
+        </Link>
+      </div>
 
       <button type="submit" disabled={submitting} className="btn-primary h-11 w-full">
         {submitting ? "Đang đăng nhập…" : "Đăng nhập"}
