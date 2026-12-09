@@ -53,8 +53,16 @@ export const FormLogin = ({ role = "user" }: { role?: "user" | "company" }) => {
       /* Đúng mật khẩu CHƯA phải là đăng nhập xong: API đặt cookie tạm
          `pending2fa` và chờ mã OTP gửi qua email. Chuyển sang bước 2 thay vì
          coi như thành công — trước đây nhảy thẳng về trang chủ nên người dùng
-         luôn thấy mình "chưa đăng nhập". */
+         luôn thấy mình "chưa đăng nhập".
+ 
+         `pendingToken` được LƯU vào sessionStorage: khi FE và API khác site,
+         trình duyệt không gửi lại cookie `pending2fa` (SameSite=Lax chặn
+         third-party cookie), nên bước 2 phải gửi token này trong body. Không có
+         nó, server luôn báo "Phiên xác minh đã hết hạn" dù mã OTP đúng. */
       if (data.requires2FA) {
+        if (data.pendingToken) {
+          window.sessionStorage.setItem("pending2fa", data.pendingToken);
+        }
         const target = role === "company" ? "/company/verify-2fa" : "/user/verify-2fa";
         const hint = data.email ? `?email=${encodeURIComponent(data.email)}` : "";
         window.location.assign(`${target}${hint}`);

@@ -59,6 +59,25 @@ export const FormVerifyTwoFactor = ({
   const [cooldown, setCooldown] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  /* Token chờ 2FA do bước 1 trả về, lưu trong sessionStorage. Cookie
+     `pending2fa` không gửi được khi FE/API khác site (third-party cookie bị
+     chặn), nên đây là nguồn chính; cookie chỉ là đường dự phòng. */
+  const pendingToken = () => {
+    try {
+      return window.sessionStorage.getItem("pending2fa") || "";
+    } catch {
+      return "";
+    }
+  };
+
+  const clearPendingToken = () => {
+    try {
+      window.sessionStorage.removeItem("pending2fa");
+    } catch {
+      /* sessionStorage bị chặn (chế độ riêng tư): không sao, cookie vẫn dự phòng */
+    }
+  };
+
   const isCompany = role === "company";
   const verifyEndpoint = `${API_URL}/${role}/verify-2fa`;
   const resendEndpoint = `${API_URL}/${role}/resend-2fa`;
@@ -94,7 +113,7 @@ export const FormVerifyTwoFactor = ({
       const res = await fetch(verifyEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ otp }),
+        body: JSON.stringify({ otp, pendingToken: pendingToken() }),
         credentials: "include",
       });
       const data = await res.json().catch(() => null);
@@ -105,6 +124,8 @@ export const FormVerifyTwoFactor = ({
         inputRef.current?.focus();
         return;
       }
+
+      clearPendingToken();
 
       /* Cookie phiên là httpOnly, đặt bởi API ở response vừa rồi. Tải lại toàn
          trang để middleware bảo vệ đọc được cookie trước khi vào khu quản lý. */
@@ -128,13 +149,21 @@ export const FormVerifyTwoFactor = ({
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({}),
+        body: JSON.stringify({ pendingToken: pendingToken() }),
       });
       const data = await res.json().catch(() => null);
 
       if (!data || data.code === "error") {
         setError(data?.message || "Không gửi lại được mã. Vui lòng thử lại!");
         return;
+      }
+
+      if (data.pendingToken) {
+        try {
+          window.sessionStorage.setItem("pending2fa", data.pendingToken);
+        } catch {
+          /* không lưu được thì dựa vào cookie */
+        }
       }
 
       setOtp("");
