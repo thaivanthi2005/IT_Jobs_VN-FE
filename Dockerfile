@@ -23,7 +23,7 @@ COPY . .
 # Khai báo các build arguments cho biến môi trường public
 ARG NEXT_PUBLIC_API_URL=https://api.devjobs.click
 ARG NEXT_PUBLIC_SITE_URL=https://devjobs.click
-ARG NEXT_PUBLIC_API_TINYMCE=
+ARG NEXT_PUBLIC_API_TINYMCE
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY=0x4AAAAAAF_MsZ0vt1mpZCng
 ARG JWT_SECRET=
 

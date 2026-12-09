@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 
 const nextConfig: NextConfig = {
   output: "standalone",
@@ -28,4 +29,14 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) {
+    const editorKey = process.env.NEXT_PUBLIC_API_TINYMCE?.trim();
+    if (!editorKey || /^(?:your_|no-api-key$)/i.test(editorKey)) {
+      throw new Error(
+        "Thiếu NEXT_PUBLIC_API_TINYMCE hợp lệ. Điền key trong .env rồi build lại FE; NEXT_PUBLIC_* được lấy lúc build."
+      );
+    }
+  }
+  return nextConfig;
+}

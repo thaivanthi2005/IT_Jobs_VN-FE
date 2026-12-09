@@ -20,7 +20,7 @@ Giao diện người dùng hiện đại cho nền tảng tuyển dụng việc 
 - [4. Cài đặt & Khởi chạy](#4-cài-đặt--khởi-chạy)
   - [Chạy với Yarn](#cách-1-chạy-cục-bộ-với-yarn)
   - [Chạy với Docker](#cách-2-chạy-với-docker-standalone)
-- [5. Cấu hình biến môi trường (.env.local)](#5-cấu-hình-biến-môi-trường-envlocal)
+- [5. Cấu hình biến môi trường (.env)](#5-cấu-hình-biến-môi-trường-env)
 - [6. Danh sách 16 Routes & Phân quyền](#6-danh-sách-16-routes--phân-quyền)
 - [7. Design System & Đồ họa 3D](#7-design-system--đồ-họa-3d)
 - [8. Tối ưu Hiệu năng & Kiểm thử](#8-tối-ưu-hiệu-năng--kiểm-thử)
@@ -117,17 +117,18 @@ Product_JOB_FE_NEW_UI_UX/
    ```
 
 2. **Cấu hình môi trường:**
-   Tạo file `.env.local` từ mẫu `.env.example`:
+   Chỉ tạo một file `.env` từ mẫu `.env.example`:
    ```bash
-   cp .env.example .env.local
-   # Điền URL Backend (ví dụ: http://localhost:4000)
+    cp .env.example .env
+    # Điền key TinyMCE, JWT và cấu hình production của bạn.
    ```
 
 3. **Chạy server phát triển:**
    ```bash
    yarn dev
    ```
-   Mở trình duyệt tại: `http://localhost:3000`
+   Mở trình duyệt tại: `http://localhost:3000`. Lệnh `yarn dev` tự dùng API
+   `http://localhost:4000`; key TinyMCE và JWT vẫn đọc từ `.env`.
 
 4. **Kiểm tra và Build kiểm thử:**
    ```bash
@@ -149,8 +150,8 @@ Product_JOB_FE_NEW_UI_UX/
 Dự án đã cấu hình sẵn Dockerfile 3-stage tạo bản build độc lập (standalone):
 
 ```bash
-# 1. Build image và chạy container ngầm:
-docker compose up -d --build
+# 1. Build image và chạy container ngầm từ .env:
+docker compose --env-file .env up -d --build web
 
 # 2. Xem logs hoạt động:
 docker compose logs -f
@@ -164,9 +165,12 @@ docker compose down
 
 ---
 
-## 5. Cấu hình biến môi trường (.env.local)
+## 5. Cấu hình biến môi trường (.env)
 
-Sao chép `.env.example` thành `.env.local` và điền cấu hình thực tế:
+Mỗi thư mục FE/BE dùng file `.env` riêng. Với FE, sao chép `.env.example`
+thành `.env` và điền cấu hình thực tế. `.env.example` chỉ là mẫu, không chứa
+key thật. Không dùng thêm `.env.local` hay `.env.development.local` để tránh
+Next.js ưu tiên giá trị cũ hơn `.env`.
 
 ```ini
 # =====================================================================
@@ -185,6 +189,24 @@ NEXT_PUBLIC_API_TINYMCE=your_tinymce_api_key_here
 # Khóa bí mật JWT để Middleware xác thực cookie token (BẮT BUỘC trùng với Backend)
 JWT_SECRET=your_jwt_secret_must_be_same_as_backend
 ```
+
+`NEXT_PUBLIC_API_TINYMCE` là API key công khai được nhúng vào JavaScript **lúc
+build**, nên sửa key rồi restart container sẽ chưa có tác dụng; phải build lại
+FE. Build sẽ dừng nếu key rỗng hoặc vẫn là giá trị mẫu. Trong Tiny Cloud, cho
+phép các hostname sử dụng editor như `devjobs.click`, `www.devjobs.click` và
+`localhost`; key hợp lệ nhưng domain chưa được phép vẫn có thể khóa editor.
+
+Docker Compose đọc `.env` để nội suy build args và dùng cùng file cho môi trường
+container. Chỉ khai báo `env_file:` không đủ để cung cấp `NEXT_PUBLIC_*` cho
+bước build. Script `BE/deploy.sh fe` tự chuyển `.env.local` cũ thành `.env`
+nếu chưa có `.env`, và cất `.env.development.local` ngoài repo, trong
+`~/.local/state/itjobs/env-backups/` (hoặc thư mục `XDG_STATE_HOME`).
+Nếu đang có cả `.env` và `.env.local`, script dừng để tránh tự chọn sai key.
+Không commit `.env`; file này bị loại khỏi Git và Docker context.
+
+Kiểm tra sau build: mở form tạo/sửa tin, xem Network tải TinyMCE bằng key đã cấu
+hình (không có `/1/no-api-key/`), editor cho nhập nội dung và không còn thông báo
+`read-only`/`API key could not be validated`.
 
 ---
 
