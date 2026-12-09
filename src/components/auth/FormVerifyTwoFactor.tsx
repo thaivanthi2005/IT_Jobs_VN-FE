@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaCircleCheck, FaCircleExclamation, FaRotateRight } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 
 type Role = "user" | "company";
 
@@ -110,7 +111,7 @@ export const FormVerifyTwoFactor = ({
 
     setSubmitting(true);
     try {
-      const res = await fetch(verifyEndpoint, {
+      const res = await apiFetch(verifyEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ otp, pendingToken: pendingToken() }),
@@ -145,7 +146,7 @@ export const FormVerifyTwoFactor = ({
     setInfo("");
     setResending(true);
     try {
-      const res = await fetch(resendEndpoint, {
+      const res = await apiFetch(resendEndpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",

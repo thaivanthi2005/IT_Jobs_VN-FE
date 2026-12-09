@@ -135,11 +135,16 @@ export const SandboxEffect = ({
   const focused = useMemo(() => {
     if (!raw) return null;
     const transformed = transform ? transform(raw) : raw;
-    return buildFocusedDocument(transformed, {
+    const documentHtml = buildFocusedDocument(transformed, {
       background,
       mode,
       selectors: ["#stage", "#glcanvas", "canvas"],
     });
+    // srcDoc inherits the parent's CSP; only our authored effect scripts get a nonce.
+    const nonce = document.querySelector<HTMLMetaElement>('meta[name="csp-nonce"]')?.content;
+    return nonce && /^[A-Za-z0-9+/=]+$/.test(nonce)
+      ? documentHtml.replace(/<script\b/gi, `<script nonce="${nonce}"`)
+      : documentHtml;
   }, [raw, transform, background, mode]);
 
   useEffect(() => {

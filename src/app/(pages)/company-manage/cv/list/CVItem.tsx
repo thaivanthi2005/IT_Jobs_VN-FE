@@ -7,6 +7,7 @@ import Link from "next/link";
 import { ButtonDelete } from "@/components/manage/ButtonDelete";
 import { Badge } from "@/components/ui/Badge";
 import { API_URL, cvStatusList } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import type { CvCompanyItem } from "@/types/api";
 
 export const CVItem = ({
@@ -25,7 +26,7 @@ export const CVItem = ({
     if (pending) return;
     setPending(true);
     try {
-      const res = await fetch(`${API_URL}/company/cv/change-status`, {
+      const res = await apiFetch(`${API_URL}/company/cv/change-status`, {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },

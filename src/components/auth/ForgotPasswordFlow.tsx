@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaCircleExclamation, FaCircleCheck } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import { isStrongPassword, isValidEmail } from "@/lib/validation";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
@@ -81,7 +82,7 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
 
   /** Gọi API và trả về data; tự gộp phần cấu hình fetch vào một chỗ. */
   const post = async (path: string, body: unknown) => {
-    const res = await fetch(`${API_URL}${path}`, {
+    const res = await apiFetch(`${API_URL}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",

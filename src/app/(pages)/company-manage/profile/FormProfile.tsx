@@ -6,6 +6,7 @@ import { FaFloppyDisk } from "react-icons/fa6";
 import { EditorMCE } from "@/components/editor/EditorMCE";
 import { useAuth } from "@/hooks/useAuth";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import type { City } from "@/types/api";
 import { CompanyFields } from "./CompanyFields";
 import { LogoUpload } from "./LogoUpload";
@@ -57,7 +58,7 @@ export const FormProfile = () => {
 
     setPending(true);
     try {
-      const res = await fetch(`${API_URL}/company/profile`, {
+      const res = await apiFetch(`${API_URL}/company/profile`, {
         method: "PATCH",
         body: formData,
         credentials: "include",

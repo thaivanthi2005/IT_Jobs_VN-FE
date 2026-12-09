@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaCircleExclamation } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import { isValidEmail } from "@/lib/validation";
 import { PasswordField } from "@/components/auth/PasswordField";
 import type { FieldErrors } from "@/types/forms";
@@ -37,7 +38,7 @@ export const FormLogin = ({ role = "user" }: { role?: "user" | "company" }) => {
     setSubmitting(true);
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim(), password }),

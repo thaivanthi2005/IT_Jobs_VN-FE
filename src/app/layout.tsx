@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
@@ -37,9 +38,11 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  // Request rendering gives Next's hydration scripts the same nonce as the CSP.
+  const nonce = (await headers()).get("x-nonce") || undefined;
   return (
     <html
       lang="vi"
@@ -47,7 +50,8 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
-        <ThemeScript />
+        <meta name="csp-nonce" content={nonce} />
+        <ThemeScript nonce={nonce} />
       </head>
       <body className="flex min-h-screen flex-col font-sans antialiased">
         <a

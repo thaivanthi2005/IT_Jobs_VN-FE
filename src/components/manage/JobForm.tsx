@@ -8,6 +8,7 @@ import { Toaster, toast } from "sonner";
 import { FaArrowLeft, FaFloppyDisk } from "react-icons/fa6";
 import { EditorMCE } from "@/components/editor/EditorMCE";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import type { FieldErrors } from "@/types/forms";
 import { BasicFields, emptyValues, type JobFormValues } from "./JobFormFields";
 import { ImageFields } from "./JobFormImages";
@@ -61,7 +62,7 @@ export const JobForm = ({ jobId, initial }: { jobId?: string; initial?: JobFormV
 
     setPending(true);
     try {
-      const res = await fetch(
+      const res = await apiFetch(
         jobId ? `${API_URL}/company/job/edit/${jobId}` : `${API_URL}/company/job/create`,
         { method: jobId ? "PATCH" : "POST", body: formData, credentials: "include" }
       );

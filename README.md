@@ -36,11 +36,14 @@ Giao diện người dùng hiện đại cho nền tảng tuyển dụng việc 
   - Logo Mark 3D dựng bằng phép chiếu phối cảnh Canvas 2D không tốn WebGL context.
   - Tự động tạm dừng hoạt cảnh (Zero CPU/GPU footprint) khi tab ẩn hoặc khi mở Modal.
 - ⚡ **Next.js 15 App Router & Server Components:**
-  - Hỗ trợ Incremental Static Regeneration (ISR) với `revalidate: 60s`.
-  - Prerender toàn bộ 27 trang tĩnh/động không gây lỗi `ECONNREFUSED` lúc build.
+   - Cache dữ liệu public với `revalidate: 60s`; HTML render theo request để tạo CSP nonce riêng.
+   - Không gọi API trong giai đoạn build nhờ `NEXT_BUILD=1`; trang nội dung vẫn render theo request.
 - 🛡️ **Edge Middleware Authentication:**
   - Xác thực chữ ký số JWT với thư viện `jose` trực tiếp tại Edge.
-  - Phân quyền nghiêm ngặt giữa tài khoản Ứng viên (`/user-manage/*`) và Doanh nghiệp (`/company-manage/*`).
+   - Phân quyền nghiêm ngặt giữa tài khoản Ứng viên (`/user-manage/*`) và Doanh nghiệp (`/company-manage/*`).
+- **Bảo mật request:** `src/lib/api-fetch.ts` lấy signed CSRF token trước mọi mutation; logout dùng POST. FE/BE phải deploy cùng đợt.
+- **Header bảo mật:** CSP nonce cho script, HSTS production, chống clickjacking, `nosniff`, Referrer/Permissions Policy. HTML có nonce được render theo request và không cache; dữ liệu public vẫn có thể cache riêng. Cloudflare script injection phải hỗ trợ nonce hoặc được tắt cho HTML.
+- **Kiểm thử bảo mật:** `yarn test:security` kiểm API helper/CSRF/CSP bằng request giả, không gửi dữ liệu thật; `yarn audit` kiểm thư viện theo lockfile.
 - 📝 **Trình soạn thảo TinyMCE:** Tích hợp form đăng tin tuyển dụng chuẩn WYSIWYG.
 - 📦 **Docker Multi-stage Standalone:** Kích thước image sản phẩm được rút gọn từ $>1.2\text{GB}$ xuống dưới $150\text{MB}$.
 

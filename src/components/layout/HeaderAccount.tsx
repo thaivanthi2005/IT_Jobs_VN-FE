@@ -12,6 +12,8 @@ import {
 } from "react-icons/fa6";
 import { useAuth } from "@/hooks/useAuth";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
+import { toast } from "sonner";
 import { GuestAccount } from "./GuestAccount";
 
 const menuItemClass =
@@ -20,19 +22,30 @@ const menuItemClass =
 export const HeaderAccount = () => {
   const { isLogin, infoUser, infoCompany, loading } = useAuth();
   const [open, setOpen] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
 
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
 
-  const handleLogout = () => {
-    /* `cache: "no-store"` để trình duyệt không trả lại response logout cũ;
-       kèm `redirect` mặc định. Sau khi xoá cookie ở server, về trang chủ và tải
-       lại toàn trang để `useAuth` đọc lại trạng thái (không dùng cache). */
-    fetch(`${API_URL}/auth/logout`, { credentials: "include", cache: "no-store" })
-      .catch(() => undefined)
-      .finally(() => window.location.assign("/"));
+  const handleLogout = async () => {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    try {
+      const response = await apiFetch(`${API_URL}/auth/logout`, { method: "POST" });
+      const data = await response.json();
+      if (!response.ok || data.code !== "success") {
+        toast.error(data.message || "Không thể đăng xuất. Vui lòng thử lại!");
+        return;
+      }
+      try { window.sessionStorage.removeItem("pending2fa"); } catch { /* storage may be blocked */ }
+      window.location.assign("/");
+    } catch {
+      toast.error("Không thể đăng xuất. Vui lòng thử lại!");
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   if (loading) {
@@ -122,10 +135,11 @@ export const HeaderAccount = () => {
             <button
               type="button"
               onClick={handleLogout}
+              disabled={loggingOut}
               className="mt-1 flex w-full cursor-pointer items-center gap-2.5 rounded-lg border-t border-ink-100 px-3 py-2.5 text-left text-[13px] font-medium text-danger-600 transition-colors duration-150 hover:bg-danger-50 dark:border-ink-800 dark:text-danger-500 dark:hover:bg-danger-600/10"
             >
               <FaArrowRightFromBracket className="text-[11px]" aria-hidden="true" />
-              Đăng xuất
+              {loggingOut ? "Đang đăng xuất…" : "Đăng xuất"}
             </button>
           </div>
         </div>

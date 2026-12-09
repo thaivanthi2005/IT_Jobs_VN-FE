@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { FaArrowLeft } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import type { CvDetailInfo, CvDetailJob } from "@/types/api";
 import { CvInfoCard, CvJobCard } from "./CvCards";
 
@@ -16,7 +17,8 @@ export const CVDetail = ({ id }: { id: string }) => {
   useEffect(() => {
     const controller = new AbortController();
 
-    fetch(`${API_URL}/company/cv/detail/${id}`, {
+    apiFetch(`${API_URL}/company/cv/detail/${id}`, {
+      method: "PATCH",
       credentials: "include",
       signal: controller.signal,
     })

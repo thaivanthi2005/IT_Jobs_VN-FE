@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Toaster, toast } from "sonner";
 import { FaPaperPlane } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import { validateApplyForm, type FieldErrors } from "./apply-validation";
 import { FileField, TextField } from "./ApplyFields";
 
@@ -40,10 +41,7 @@ export const FormApply = ({ jobId }: { jobId: string }) => {
     if (file) formData.append("fileCV", file);
 
     try {
-      /* `credentials: "include"` is required: the session cookie is httpOnly and
-         cross-origin (FE on :3000, BE on :4000), so without it the backend sees
-         an anonymous request and cannot tie the application to the candidate. */
-      const res = await fetch(`${API_URL}/job/apply`, {
+      const res = await apiFetch(`${API_URL}/job/apply`, {
         method: "POST",
         body: formData,
         credentials: "include",

@@ -5,6 +5,7 @@ import { Toaster, toast } from "sonner";
 import { FaCloudArrowUp, FaUser } from "react-icons/fa6";
 import { useAuth } from "@/hooks/useAuth";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import { FormField } from "@/components/manage/FormField";
 
 export const FormProfile = () => {
@@ -48,7 +49,7 @@ export const FormProfile = () => {
 
           setPending(true);
           try {
-            const res = await fetch(`${API_URL}/user/profile`, {
+            const res = await apiFetch(`${API_URL}/user/profile`, {
               method: "PATCH",
               body: formData,
               credentials: "include",

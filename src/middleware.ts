@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { contentSecurityPolicy } from "@/lib/content-security-policy";
 
 /**
  * Route guard for the two management areas.
@@ -35,7 +36,7 @@ const secret = () => {
   return value ? new TextEncoder().encode(value) : null;
 };
 
-export async function middleware(request: NextRequest) {
+async function guardManagementArea(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const area = areaOf(pathname);
   const token = request.cookies.get("token")?.value;
@@ -54,7 +55,7 @@ export async function middleware(request: NextRequest) {
         return NextResponse.redirect(new URL(LOGIN_FOR[area], request.url));
       }
 
-      if (payload.role === area) return NextResponse.next();
+      if (payload.role === area) return null;
       /* Signed in, but as the other account type: send them to their own area
          instead of a login page they do not need. */
       const home =
@@ -68,6 +69,24 @@ export async function middleware(request: NextRequest) {
   return NextResponse.redirect(new URL(LOGIN_FOR[area], request.url));
 }
 
+export async function middleware(request: NextRequest) {
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16))));
+  const csp = contentSecurityPolicy(nonce);
+  const requestHeaders = new Headers(request.headers);
+  // Overwrite incoming values: only this server can select the CSP nonce.
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
+
+  const path = request.nextUrl.pathname;
+  const guarded = /^\/(user|company)-manage(?:\/|$)/.test(path);
+  const redirect = guarded ? await guardManagementArea(request) : null;
+  const response = redirect || NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set("Content-Security-Policy", csp);
+  // A nonce must never be shared by cached HTML responses.
+  response.headers.set("Cache-Control", "private, no-store");
+  return response;
+}
+
 export const config = {
-  matcher: ["/user-manage/:path*", "/company-manage/:path*"],
+  matcher: ["/((?!_next/static|_next/image|effects/|favicon.ico|icon.svg|apple-icon.svg|manifest.webmanifest).*)"],
 };

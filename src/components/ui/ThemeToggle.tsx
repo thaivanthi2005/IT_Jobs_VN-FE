@@ -9,8 +9,9 @@ const STORAGE_KEY = "itjobs-theme";
  * Applies the stored theme before paint to avoid a flash of the wrong theme.
  * Inlined via <ThemeScript /> in the root layout.
  */
-export const ThemeScript = () => (
+export const ThemeScript = ({ nonce }: { nonce?: string }) => (
   <script
+    nonce={nonce}
     dangerouslySetInnerHTML={{
       __html: `(function(){try{var t=localStorage.getItem("${STORAGE_KEY}");var m=window.matchMedia("(prefers-color-scheme: dark)").matches;if(t==="dark"||(!t&&m)){document.documentElement.classList.add("dark")}}catch(e){}})();`,
     }}

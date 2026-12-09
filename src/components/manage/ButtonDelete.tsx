@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { apiFetch } from "@/lib/api-fetch";
 import { FaCircleExclamation, FaTrashCan, FaXmark } from "react-icons/fa6";
 
 export const ButtonDelete = ({
@@ -26,7 +27,7 @@ export const ButtonDelete = ({
     setPending(true);
     setError("");
     try {
-      const res = await fetch(api, { method: "DELETE", credentials: "include" });
+      const res = await apiFetch(api, { method: "DELETE", credentials: "include" });
       const data = await res.json();
       if (data.code === "error") {
         setError(data.message || "Xoá thất bại!");

@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { FaArrowRight, FaCircleExclamation } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
+import { apiFetch } from "@/lib/api-fetch";
 import { isStrongPassword, isValidEmail } from "@/lib/validation";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
@@ -65,7 +66,7 @@ export const FormRegister = ({ role = "user" }: { role?: "user" | "company" }) =
         ? { companyName: companyName.trim(), email: email.trim(), password, turnstileToken }
         : { fullName: fullName.trim(), email: email.trim(), password, turnstileToken };
 
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
