@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { Toaster, toast } from "sonner";
 import { FaPaperPlane } from "react-icons/fa6";
 import { API_URL } from "@/config/variable";
@@ -111,7 +112,11 @@ export const FormApply = ({ jobId }: { jobId: string }) => {
         </button>
 
         <p className="text-center text-[11.5px] leading-relaxed text-ink-400">
-          Bằng việc gửi hồ sơ, bạn đồng ý với Điều khoản và Chính sách bảo mật của ITJobs.
+          Bằng việc gửi hồ sơ, bạn đồng ý với Điều khoản và{" "}
+          <Link href="/chinh-sach-bao-mat" className="font-semibold text-brand-600 hover:underline dark:text-brand-400">
+            Chính sách bảo mật
+          </Link>{" "}
+          của ITJobs.
         </p>
       </form>
     </>

@@ -89,7 +89,7 @@ export const Footer = () => (
           <Link href="#" className="hover:text-brand-600">
             Điều khoản
           </Link>
-          <Link href="#" className="hover:text-brand-600">
+          <Link href="/chinh-sach-bao-mat" className="hover:text-brand-600">
             Bảo mật
           </Link>
           <Link href="#" className="hover:text-brand-600">
