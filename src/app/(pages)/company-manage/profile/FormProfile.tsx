@@ -33,13 +33,10 @@ export const FormProfile = () => {
 
     const form = event.currentTarget;
     const companyName = form.companyName.value.trim();
-    const email = form.email.value.trim();
 
     if (!companyName) return toast.error("Vui lòng nhập tên công ty!");
     if (companyName.length > 200)
       return toast.error("Tên công ty không được vượt quá 200 ký tự!");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-      return toast.error("Email không đúng định dạng!");
 
     const description =
       (editorRef.current as { getContent?: () => string } | null)?.getContent?.() ??
@@ -48,7 +45,6 @@ export const FormProfile = () => {
 
     const formData = new FormData();
     formData.append("companyName", companyName);
-    formData.append("email", email);
     formData.append("city", form.city.value);
     formData.append("address", form.address.value);
     formData.append("companyModel", form.companyModel.value);

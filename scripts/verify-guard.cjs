@@ -19,8 +19,8 @@ if (!process.env.JWT_SECRET) {
 }
 const SECRET = new TextEncoder().encode(process.env.JWT_SECRET);
 
-const sign = (role) =>
-  new SignJWT({ id: "test", email: "t@t.t", role })
+const sign = (role, extra = {}) =>
+  new SignJWT({ id: "test", email: "t@t.t", role, ...extra })
     .setProtectedHeader({ alg: "HS256" })
     .setExpirationTime("1d")
     .sign(SECRET);
@@ -72,6 +72,15 @@ const expect = (label, actual, wanted) => {
   out.push("tampered token");
   const forged = `${userToken.slice(0, -6)}abc123`;
   expect("/user-manage/profile", (await visit("/user-manage/profile", forged)).final, "/user/login");
+
+  /* Cookie tạm của bước 2FA (`purpose: "2fa-pending"`) và của luồng đặt lại mật
+     khẩu (`purpose: "reset"`) không phải phiên đăng nhập: middleware phải coi
+     như khách, nếu không người dùng vào được trang quản lý với nội dung rỗng. */
+  out.push("non-session token (purpose)");
+  const pendingToken = await sign("user", { purpose: "2fa-pending" });
+  expect("/user-manage/profile", (await visit("/user-manage/profile", pendingToken)).final, "/user/login");
+  const resetToken = await sign("company", { purpose: "reset" });
+  expect("/company-manage/job/list", (await visit("/company-manage/job/list", resetToken)).final, "/company/login");
 
   const summary = bad === 0 ? "route guard verified" : `${bad} case(s) failed`;
   out.push("", summary);

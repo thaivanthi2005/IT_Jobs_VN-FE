@@ -33,9 +33,10 @@ declare global {
 
 /**
  * Bật log để biết CHÍNH XÁC cái gì làm widget xoay lại.
- * Tìm ra nguyên nhân xong thì đổi thành false.
+ * Mặc định TẮT: log mỗi lần mount/reset làm rối console production.
+ * Cần debug thì đổi thành true (hoặc đọc từ biến môi trường).
  */
-const DEBUG = true;
+const DEBUG = process.env.NEXT_PUBLIC_TURNSTILE_DEBUG === "true";
 const log = (...args: unknown[]) => {
   if (DEBUG) console.log("[Turnstile]", new Date().toISOString().slice(11, 23), ...args);
 };

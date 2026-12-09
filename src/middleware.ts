@@ -44,6 +44,16 @@ export async function middleware(request: NextRequest) {
   if (token && key) {
     try {
       const { payload } = await jwtVerify(token, key, { algorithms: ["HS256"] });
+
+      /* Token của luồng khác (chờ 2FA `2fa-pending`, đặt lại mật khẩu `reset`)
+         KHÔNG phải phiên đăng nhập. Backend đã từ chối chúng ở mọi API bảo vệ;
+         nếu middleware này chỉ kiểm `role` thì người dùng có cookie tạm vẫn vào
+         được trang quản lý (nội dung rỗng vì API không trả dữ liệu). Coi như
+         chưa đăng nhập và đưa về trang login. */
+      if (payload.purpose) {
+        return NextResponse.redirect(new URL(LOGIN_FOR[area], request.url));
+      }
+
       if (payload.role === area) return NextResponse.next();
       /* Signed in, but as the other account type: send them to their own area
          instead of a login page they do not need. */

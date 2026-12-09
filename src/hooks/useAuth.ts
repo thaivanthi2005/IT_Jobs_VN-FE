@@ -13,7 +13,11 @@ export const useAuth = () => {
 
   const refresh = useCallback(() => {
     setLoading(true);
-    fetch(`${API_URL}/auth/check`, { credentials: "include" })
+    /* `cache: "no-store"`: trạng thái đăng nhập không được phục vụ từ cache.
+       Nếu bị cache, người dùng vừa đăng nhập/đăng xuất vẫn thấy trạng thái cũ
+       (header hiện avatar sau khi logout, hoặc hiện nút Đăng nhập sau khi đã
+       đăng nhập) cho tới khi cache hết hạn. */
+    fetch(`${API_URL}/auth/check`, { credentials: "include", cache: "no-store" })
       .then((res) => res.json())
       .then((data: any) => {
         if (data?.code === "success") {

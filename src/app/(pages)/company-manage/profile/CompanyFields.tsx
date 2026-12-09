@@ -22,7 +22,8 @@ export const CompanyFields = ({
       type="email"
       label="Email"
       defaultValue={infoCompany.email}
-      required
+      readOnly
+      hint="Email là định danh đăng nhập nên không sửa được tại đây."
     />
     <FormField
       id="phone"

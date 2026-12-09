@@ -24,8 +24,11 @@ export const FormLogin = ({ role = "user" }: { role?: "user" | "company" }) => {
     const nextErrors: FieldErrors = {};
     if (!email.trim()) nextErrors.email = "Vui lòng nhập email của bạn!";
     else if (!isValidEmail(email)) nextErrors.email = "Email không đúng định dạng!";
+    /* Chỉ kiểm tra "đã nhập mật khẩu". Không áp quy tắc độ dài/độ mạnh ở đây:
+       những tài khoản tạo trước khi có quy tắc có thể dùng mật khẩu ngắn hơn,
+       và chặn ở client khiến họ không thể đăng nhập dù mật khẩu đúng. Quy tắc
+       độ mạnh thuộc về form đăng ký/đặt lại mật khẩu. */
     if (!password) nextErrors.password = "Vui lòng nhập mật khẩu!";
-    else if (password.length < 8) nextErrors.password = "Mật khẩu phải chứa ít nhất 8 ký tự!";
 
     setErrors(nextErrors);
     setServerError("");
@@ -47,8 +50,19 @@ export const FormLogin = ({ role = "user" }: { role?: "user" | "company" }) => {
         return;
       }
 
-      // Cookie is httpOnly and set by the API — full reload confirms it before routing.
-      window.location.assign(role === "company" ? "/company-manage/profile" : "/");
+      /* Đúng mật khẩu CHƯA phải là đăng nhập xong: API đặt cookie tạm
+         `pending2fa` và chờ mã OTP gửi qua email. Chuyển sang bước 2 thay vì
+         coi như thành công — trước đây nhảy thẳng về trang chủ nên người dùng
+         luôn thấy mình "chưa đăng nhập". */
+      if (data.requires2FA) {
+        const target = role === "company" ? "/company/verify-2fa" : "/user/verify-2fa";
+        const hint = data.email ? `?email=${encodeURIComponent(data.email)}` : "";
+        window.location.assign(`${target}${hint}`);
+        return;
+      }
+
+      // Trường hợp 2FA bị tắt có chủ đích (MFA_REQUIRED=false): phiên đã được phát.
+      window.location.assign(role === "company" ? "/company-manage/profile" : "/user-manage/profile");
     } catch {
       setServerError("Không kết nối được máy chủ!");
     } finally {

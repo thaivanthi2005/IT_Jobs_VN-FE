@@ -29,7 +29,6 @@ export const FormProfile = () => {
 
           const form = event.currentTarget;
           const fullName = form.fullName.value.trim();
-          const email = form.email.value.trim();
           const phone = form.phone.value.trim();
 
           const nextErrors: Record<string, string> = {};
@@ -38,16 +37,12 @@ export const FormProfile = () => {
             nextErrors.fullName = "Họ tên phải có ít nhất 5 ký tự!";
           else if (fullName.length > 50)
             nextErrors.fullName = "Họ tên không được vượt quá 50 ký tự!";
-          if (!email) nextErrors.email = "Vui lòng nhập email!";
-          else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-            nextErrors.email = "Email không đúng định dạng!";
 
           setErrors(nextErrors);
           if (Object.keys(nextErrors).length > 0) return;
 
           const formData = new FormData();
           formData.append("fullName", fullName);
-          formData.append("email", email);
           formData.append("phone", phone);
           if (avatarFile) formData.append("avatar", avatarFile);
 
@@ -130,7 +125,8 @@ export const FormProfile = () => {
             label="Email"
             defaultValue={infoUser.email}
             error={errors.email}
-            required
+            readOnly
+            hint="Email là định danh đăng nhập nên không sửa được tại đây."
           />
           <FormField
             id="phone"

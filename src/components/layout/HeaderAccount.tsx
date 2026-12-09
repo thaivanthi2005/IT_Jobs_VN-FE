@@ -27,16 +27,12 @@ export const HeaderAccount = () => {
   }, [pathname]);
 
   const handleLogout = () => {
-    fetch(`${API_URL}/auth/logout`, { credentials: "include" })
-      .then(async (res) => {
-        const data = await res.json().catch(() => null);
-        if (!data || data.code === "success" || res.ok) {
-          window.location.assign("/");
-          return;
-        }
-        window.location.assign("/");
-      })
-      .catch(() => window.location.assign("/"));
+    /* `cache: "no-store"` để trình duyệt không trả lại response logout cũ;
+       kèm `redirect` mặc định. Sau khi xoá cookie ở server, về trang chủ và tải
+       lại toàn trang để `useAuth` đọc lại trạng thái (không dùng cache). */
+    fetch(`${API_URL}/auth/logout`, { credentials: "include", cache: "no-store" })
+      .catch(() => undefined)
+      .finally(() => window.location.assign("/"));
   };
 
   if (loading) {
