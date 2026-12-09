@@ -6,6 +6,7 @@ import { FaArrowRight, FaCircleExclamation, FaCircleCheck } from "react-icons/fa
 import { API_URL } from "@/config/variable";
 import { isStrongPassword, isValidEmail } from "@/lib/validation";
 import { PasswordField } from "@/components/auth/PasswordField";
+import { TurnstileWidget } from "@/components/auth/TurnstileWidget";
 
 type Step = "email" | "otp" | "password" | "done";
 
@@ -70,6 +71,11 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
   const [error, setError] = useState("");
   const [info, setInfo] = useState("");
   const [pending, setPending] = useState(false);
+  /* Captcha cho bước 1 (gửi email). `resetCaptcha` để buộc widget xoay lại sau
+     mỗi lần gửi thất bại — token Turnstile chỉ dùng được MỘT lần. */
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [resetCaptcha, setResetCaptcha] = useState(0);
+  const [captchaError, setCaptchaError] = useState("");
 
   const loginHref = role === "company" ? "/company/login" : "/user/login";
 
@@ -86,7 +92,7 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
       | null;
   };
 
-  // Bước 1 — gửi email lấy OTP
+  // Bước 1 — gửi email lấy OTP (có xác minh Cloudflare Turnstile)
   const handleEmail = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (pending) return;
@@ -95,17 +101,34 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
     if (!email.trim()) return setError("Vui lòng nhập email của bạn!");
     if (!isValidEmail(email)) return setError("Email không đúng định dạng!");
 
+    if (!turnstileToken) {
+      setCaptchaError("Vui lòng hoàn thành xác minh Captcha bên dưới!");
+      return;
+    }
+    setCaptchaError("");
+
     setPending(true);
     try {
-      const data = await post("/auth/forgot-password", { email: email.trim(), role });
+      const data = await post("/auth/forgot-password", {
+        email: email.trim(),
+        role,
+        turnstileToken,
+      });
 
-      if (!data) return setError("Không kết nối được máy chủ!");
-      if (data.code === "error") return setError(data.message || "Không thể gửi mã xác thực!");
+      if (!data || data.code === "error") {
+        // Token đã bị server dùng/tiêu tốn => xoay lại widget cho lần sau
+        setTurnstileToken("");
+        setResetCaptcha((prev) => prev + 1);
+        return setError(data?.message || "Không thể gửi mã xác thực!");
+      }
 
       setInfo(data.message || "Mã xác thực đã được gửi tới email của bạn.");
+      setTurnstileToken("");
       setStep("otp");
     } catch {
       setError("Không kết nối được máy chủ!");
+      setTurnstileToken("");
+      setResetCaptcha((prev) => prev + 1);
     } finally {
       setPending(false);
     }
@@ -199,6 +222,43 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
             </p>
           </div>
 
+          <TurnstileWidget
+            onVerify={(token) => {
+              setTurnstileToken(token);
+              setCaptchaError("");
+            }}
+            onExpire={() => setTurnstileToken("")}
+            onError={(code) => {
+              setTurnstileToken("");
+              setCaptchaError(
+                code === "script-load"
+                  ? "Không tải được Captcha (bị chặn mạng/adblock). Vui lòng tắt trình chặn và tải lại trang!"
+                  : "Xác minh Captcha gặp lỗi, vui lòng thử lại!"
+              );
+            }}
+            resetSignal={resetCaptcha}
+          />
+
+          {captchaError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2.5 rounded-xl border border-warning-200 bg-warning-50 px-4 py-3 text-[12.5px] font-medium text-warning-700 dark:border-warning-800 dark:bg-warning-900/20 dark:text-warning-300"
+            >
+              <FaCircleExclamation className="mt-0.5 shrink-0 text-[12px]" aria-hidden="true" />
+              <span className="flex-1">{captchaError}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  setCaptchaError("");
+                  setResetCaptcha((prev) => prev + 1);
+                }}
+                className="shrink-0 font-semibold underline underline-offset-2 hover:no-underline"
+              >
+                Thử lại
+              </button>
+            </div>
+          )}
+
           <button type="submit" disabled={pending} className="btn-primary h-11 w-full">
             {pending ? "Đang gửi…" : "Gửi mã xác thực"}
             {!pending && <FaArrowRight className="text-[11px]" aria-hidden="true" />}
@@ -222,6 +282,9 @@ export const ForgotPasswordFlow = ({ role = "user" }: { role?: "user" | "company
               setOtp("");
               setError("");
               setInfo("");
+              /* Quay lại bước 1 => widget được mount lại (token cũ đã tiêu tốn) */
+              setTurnstileToken("");
+              setCaptchaError("");
             }}
             className="w-full text-center text-[12.5px] font-semibold text-ink-500 hover:text-brand-600 dark:text-ink-400"
           >
