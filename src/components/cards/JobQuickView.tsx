@@ -13,7 +13,7 @@ import {
 } from "react-icons/fa6";
 import { LogoBox } from "@/components/ui/LogoBox";
 import { getPositionLabel, getWorkingFormLabel } from "@/config/variable";
-import { formatSalary } from "@/lib/format";
+import { Salary } from "@/components/currency/Salary";
 import { setScenePaused } from "@/lib/scene-pause";
 import type { JobCard } from "@/types/api";
 
@@ -110,7 +110,7 @@ export const JobQuickView = ({
   const meta = [
     { Icon: FaUserTie, label: "Cấp bậc", value: getPositionLabel(job.position) },
     { Icon: FaBriefcase, label: "Hình thức", value: getWorkingFormLabel(job.workingForm) },
-    { Icon: FaMoneyBillWave, label: "Mức lương", value: formatSalary(job.salaryMin, job.salaryMax) },
+    { Icon: FaMoneyBillWave, label: "Mức lương", value: <Salary min={job.salaryMin} max={job.salaryMax} currency={job.currency} className="text-[15px] font-extrabold text-success-600 dark:text-success-500" /> },
     { Icon: FaLocationDot, label: "Địa điểm", value: job.companyCity || "Đang cập nhật" },
   ];
 
@@ -169,7 +169,7 @@ export const JobQuickView = ({
                   <span className="block text-[10.5px] font-bold uppercase tracking-wider text-ink-400">
                     {label}
                   </span>
-                  <span className="block truncate text-[13px] font-semibold text-ink-800 dark:text-ink-100">
+                  <span className={`block text-[13px] font-semibold text-ink-800 dark:text-ink-100 ${label === "Mức lương" ? "" : "truncate"}`}>
                     {value}
                   </span>
                 </span>

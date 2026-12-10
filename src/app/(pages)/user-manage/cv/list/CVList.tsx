@@ -6,7 +6,7 @@ import { FaBriefcase, FaBuilding, FaUserTie } from "react-icons/fa6";
 import { Badge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/States";
 import { API_URL, getCvStatus, getPositionLabel, getWorkingFormLabel } from "@/config/variable";
-import { formatSalary } from "@/lib/format";
+import { Salary } from "@/components/currency/Salary";
 import type { CvUserItem } from "@/types/api";
 
 export const CVList = () => {
@@ -93,7 +93,7 @@ export const CVList = () => {
 
               <div className="shrink-0 sm:text-right">
                 <p className="font-display text-[15px] font-extrabold text-success-600 dark:text-success-500">
-                  {formatSalary(item.jobSalaryMin, item.jobSalaryMax)}
+                  <Salary min={item.jobSalaryMin} max={item.jobSalaryMax} currency={item.jobCurrency} />
                 </p>
                 <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wider text-ink-400">
                   Xem công ty

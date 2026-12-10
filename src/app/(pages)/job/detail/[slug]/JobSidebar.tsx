@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { FaBriefcase, FaBuilding, FaClock, FaUserTie } from "react-icons/fa6";
-import { formatSalary } from "@/lib/format";
+import { Salary } from "@/components/currency/Salary";
 import type { JobDetail } from "@/types/api";
 
 export const JobSidebar = ({ job }: { job: JobDetail }) => {
@@ -19,7 +19,7 @@ export const JobSidebar = ({ job }: { job: JobDetail }) => {
             Mức lương
           </p>
           <p className="mt-1.5 font-display text-2xl font-extrabold text-success-600 dark:text-success-500">
-            {formatSalary(job.salaryMin, job.salaryMax)}
+            <Salary min={job.salaryMin} max={job.salaryMax} currency={job.currency} />
           </p>
           <Link href="#ung-tuyen" className="btn-primary mt-4 w-full">
             Gửi CV ứng tuyển

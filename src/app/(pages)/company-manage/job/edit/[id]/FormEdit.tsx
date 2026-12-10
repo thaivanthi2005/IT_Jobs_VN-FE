@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { JobForm } from "@/components/manage/JobForm";
 import { API_URL } from "@/config/variable";
 import type { JobFormValues } from "@/components/manage/JobFormFields";
+import { isCurrencyCode } from "@/lib/currency";
 
 export const FormEdit = ({ id }: { id: string }) => {
   const router = useRouter();
@@ -25,6 +26,7 @@ export const FormEdit = ({ id }: { id: string }) => {
           title: job.title || "",
           salaryMin: String(job.salaryMin ?? ""),
           salaryMax: String(job.salaryMax ?? ""),
+          currency: isCurrencyCode(job.currency) ? job.currency : "USD",
           position: job.position || "intern",
           workingForm: job.workingForm || "office",
           technologies: (job.technologies || []).join(", "),

@@ -9,6 +9,7 @@ import { FaArrowLeft, FaFloppyDisk } from "react-icons/fa6";
 import { EditorMCE } from "@/components/editor/EditorMCE";
 import { API_URL } from "@/config/variable";
 import { apiFetch } from "@/lib/api-fetch";
+import { isCurrencyCode } from "@/lib/currency";
 import type { FieldErrors } from "@/types/forms";
 import { BasicFields, emptyValues, type JobFormValues } from "./JobFormFields";
 import { ImageFields } from "./JobFormImages";
@@ -31,10 +32,12 @@ export const JobForm = ({ jobId, initial }: { jobId?: string; initial?: JobFormV
 
     const nextErrors: FieldErrors = {};
     if (!values.title.trim()) nextErrors.title = "Vui lòng nhập tên công việc!";
-    if (values.salaryMin && Number(values.salaryMin) < 0)
-      nextErrors.salaryMin = "Vui lòng nhập mức lương >= 0";
-    if (values.salaryMax && Number(values.salaryMax) < 0)
-      nextErrors.salaryMax = "Vui lòng nhập mức lương >= 0";
+    for (const field of ["salaryMin", "salaryMax"] as const) {
+      const amount = Number(values[field]);
+      if (!Number.isFinite(amount) || amount < 0 || amount > Number.MAX_SAFE_INTEGER)
+        nextErrors[field] = "Vui lòng nhập mức lương hợp lệ và không âm";
+    }
+    if (!isCurrencyCode(values.currency)) nextErrors.currency = "Vui lòng chọn đơn vị tiền lương";
     if (
       values.salaryMin &&
       values.salaryMax &&
@@ -54,6 +57,7 @@ export const JobForm = ({ jobId, initial }: { jobId?: string; initial?: JobFormV
     formData.append("title", values.title.trim());
     formData.append("salaryMin", values.salaryMin || "0");
     formData.append("salaryMax", values.salaryMax || "0");
+    formData.append("currency", values.currency);
     formData.append("position", values.position);
     formData.append("workingForm", values.workingForm);
     formData.append("technologies", values.technologies.trim());

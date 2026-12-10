@@ -1,10 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Toaster } from "sonner";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { ThemeScript } from "@/components/ui/ThemeToggle";
+import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
+import { CURRENCY_STORAGE_KEY, isCurrencyCode } from "@/lib/currency";
 
 /* Relative icon paths need an absolute base to resolve in metadata; the
    production host comes from the environment so this does not pin localhost. */
@@ -43,6 +45,8 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   // Request rendering gives Next's hydration scripts the same nonce as the CSP.
   const nonce = (await headers()).get("x-nonce") || undefined;
+  const savedCurrency = (await cookies()).get(CURRENCY_STORAGE_KEY)?.value;
+  const initialCurrency = isCurrencyCode(savedCurrency) ? savedCurrency : "USD";
   return (
     <html
       lang="vi"
@@ -61,13 +65,15 @@ export default async function RootLayout({
           Bỏ qua điều hướng
         </a>
 
-        <Header />
+        <CurrencyProvider initialCurrency={initialCurrency}>
+          <Header />
 
-        <main id="main-content" className="w-full flex-1">
-          {children}
-        </main>
+          <main id="main-content" className="w-full flex-1">
+            {children}
+          </main>
 
-        <Footer />
+          <Footer />
+        </CurrencyProvider>
 
         <Toaster
           position="top-right"

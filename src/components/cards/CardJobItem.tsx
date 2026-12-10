@@ -8,12 +8,7 @@ import {
 import { LogoBox } from "@/components/ui/LogoBox";
 import { getPositionLabel, getWorkingFormLabel } from "@/config/variable";
 import type { JobCard as JobCardType } from "@/types/api";
-
-const formatSalary = (min: number, max: number) => {
-  if (!min && !max) return "Thương lượng";
-  const fmt = (value: number) => `${Number(value).toLocaleString("vi-VN")}$`;
-  return `${fmt(min)} – ${fmt(max)}`;
-};
+import { Salary } from "@/components/currency/Salary";
 
 /** Shared shell classes, so the two card variants look identical. */
 export const cardShell =
@@ -71,11 +66,9 @@ export const CardJobBody = ({ item }: { item: JobCardType }) => (
           <span className="chip">+{item.technologies.length - 4}</span>
         )}
       </div>
-      <div className="mt-4 flex items-center justify-between border-t border-ink-100 pt-3.5 dark:border-ink-800">
-        <span className="font-display text-[15px] font-extrabold text-success-600 dark:text-success-500">
-          {formatSalary(item.salaryMin, item.salaryMax)}
-        </span>
-        <span className="text-[11px] font-semibold uppercase tracking-wider text-ink-400">
+      <div className="mt-4 flex items-end justify-between gap-3 border-t border-ink-100 pt-3.5 dark:border-ink-800">
+        <Salary min={item.salaryMin} max={item.salaryMax} currency={item.currency} className="font-display text-[15px] font-extrabold text-success-600 dark:text-success-500" />
+        <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-ink-400">
           Xem chi tiết
         </span>
       </div>

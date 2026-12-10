@@ -111,7 +111,7 @@ export const JobList = () => {
 
               <div className="shrink-0 sm:text-right">
                 <p className="font-display text-[15px] font-extrabold text-success-600 dark:text-success-500">
-                  {formatSalary(job.salaryMin, job.salaryMax)}
+                  {formatSalary(job.salaryMin, job.salaryMax, job.currency || "USD")}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2 sm:justify-end">
                   <Link

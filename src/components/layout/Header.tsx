@@ -10,6 +10,7 @@ import { MobileMenu } from "./MobileMenu";
 import { HeaderAccount } from "./HeaderAccount";
 import { GuestAccount } from "./GuestAccount";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { CurrencySelector } from "@/components/currency/CurrencySelector";
 import { menuList } from "./menu";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -103,14 +104,15 @@ export const Header = () => {
         />
 
         <div className="container-page relative">
-          <div className="flex h-[68px] items-center justify-between gap-4">
+          <div className="flex h-[68px] items-center justify-between gap-2 sm:gap-4">
             <Logo />
 
             <nav aria-label="Điều hướng chính" className="hidden lg:block">
               <DesktopMenu items={items} />
             </nav>
 
-            <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
+              <CurrencySelector />
               <ThemeToggle />
 
               <div className="hidden lg:block">

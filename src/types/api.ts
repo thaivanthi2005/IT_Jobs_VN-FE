@@ -1,4 +1,5 @@
 /* Shared API contracts — mirrors Product_JOB_BE (Express + Mongo) */
+import type { CurrencyCode } from "@/lib/currency";
 
 export type ApiCode = "success" | "error" | string;
 
@@ -44,6 +45,7 @@ export interface JobCard {
   companyName: string;
   salaryMin: number;
   salaryMax: number;
+  currency?: CurrencyCode;
   position: string;
   workingForm: string;
   companyCity?: string;
@@ -56,6 +58,7 @@ export interface JobDetail {
   companyName: string;
   salaryMin: number;
   salaryMax: number;
+  currency?: CurrencyCode;
   images: string[];
   position: string;
   workingForm: string;
@@ -98,6 +101,7 @@ export interface CvCompanyItem {
   phone: string;
   jobSalaryMin: number;
   jobSalaryMax: number;
+  jobCurrency?: CurrencyCode;
   jobPosition: string;
   jobWorkingForm: string;
   viewed: boolean;
@@ -110,6 +114,7 @@ export interface CvUserItem {
   companyName: string;
   jobSalaryMin: number;
   jobSalaryMax: number;
+  jobCurrency?: CurrencyCode;
   jobPosition: string;
   jobWorkingForm: string;
   status: string;
@@ -127,6 +132,7 @@ export interface CvDetailJob {
   title: string;
   salaryMin: number;
   salaryMax: number;
+  currency?: CurrencyCode;
   position: string;
   workingForm: string;
   technologies: string[];

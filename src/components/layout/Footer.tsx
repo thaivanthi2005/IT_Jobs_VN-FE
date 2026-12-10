@@ -7,6 +7,7 @@ import {
 } from "react-icons/fa6";
 import { Logo } from "./Logo";
 import { FooterCta } from "./FooterCta";
+import { CurrencyRateNote } from "@/components/currency/CurrencyRateNote";
 import { cityLinks, companyLinks, handbookLinks, jobLinks, linkHover, socials } from "./footer-data";
 
 const columns = [
@@ -97,6 +98,7 @@ export const Footer = () => (
           </Link>
         </div>
       </div>
+      <CurrencyRateNote />
     </div>
   </footer>
 );

@@ -2,11 +2,13 @@
 
 import { positionList, workingFormList } from "@/config/variable";
 import type { FieldErrors } from "@/types/forms";
+import { CURRENCY_OPTIONS, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 
 export type JobFormValues = {
   title: string;
   salaryMin: string;
   salaryMax: string;
+  currency: CurrencyCode;
   position: string;
   workingForm: string;
   technologies: string;
@@ -18,6 +20,7 @@ export const emptyValues: JobFormValues = {
   title: "",
   salaryMin: "",
   salaryMax: "",
+  currency: "USD",
   position: "intern",
   workingForm: "office",
   technologies: "",
@@ -52,14 +55,35 @@ export const BasicFields = ({
       )}
     </div>
 
+    <div className="sm:col-span-2">
+      <label htmlFor="job-currency" className="field-label">Đơn vị tiền lương</label>
+      <select
+        id="job-currency"
+        value={values.currency}
+        onChange={(event) => { if (isCurrencyCode(event.target.value)) onChange("currency", event.target.value); }}
+        className="field-select h-11 sm:max-w-xs"
+        aria-invalid={Boolean(errors.currency)}
+      >
+        {CURRENCY_OPTIONS.map(({ code, name }) => (
+          <option key={code} value={code}>{code} — {name}</option>
+        ))}
+      </select>
+      <p className="mt-1.5 text-[11.5px] text-ink-500 dark:text-ink-400">
+        Nhập lương theo loại tiền công ty trả. Ứng viên có thể xem mức quy đổi sang loại tiền họ chọn.
+      </p>
+      {errors.currency && <p className="mt-1.5 text-[12px] font-medium text-danger-600">{errors.currency}</p>}
+    </div>
+
     <div>
       <label htmlFor="salaryMin" className="field-label">
-        Mức lương tối thiểu ($)
+        Mức lương tối thiểu ({values.currency})
       </label>
       <input
         id="salaryMin"
         type="number"
         min={0}
+        max={Number.MAX_SAFE_INTEGER}
+        step="0.01"
         value={values.salaryMin}
         onChange={(event) => onChange("salaryMin", event.target.value)}
         placeholder="1000"
@@ -73,12 +97,14 @@ export const BasicFields = ({
 
     <div>
       <label htmlFor="salaryMax" className="field-label">
-        Mức lương tối đa ($)
+        Mức lương tối đa ({values.currency})
       </label>
       <input
         id="salaryMax"
         type="number"
         min={0}
+        max={Number.MAX_SAFE_INTEGER}
+        step="0.01"
         value={values.salaryMax}
         onChange={(event) => onChange("salaryMax", event.target.value)}
         placeholder="2000"

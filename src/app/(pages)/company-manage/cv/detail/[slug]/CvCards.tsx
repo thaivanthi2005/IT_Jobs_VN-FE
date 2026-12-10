@@ -87,7 +87,7 @@ export const CvJobCard = ({ infoJob }: { infoJob: CvDetailJob }) => (
       <div>
         <p className={label}>Mức lương</p>
         <p className="mt-0.5 text-[13.5px] font-extrabold text-success-600 dark:text-success-500">
-          {formatSalary(infoJob.salaryMin, infoJob.salaryMax)}
+          {formatSalary(infoJob.salaryMin, infoJob.salaryMax, infoJob.currency || "USD")}
         </p>
       </div>
       <div>
