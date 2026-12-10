@@ -143,3 +143,78 @@ export interface SearchResult {
   totalPage: number;
   totalRecord: number;
 }
+
+/* ---------------- Tuyển dụng hai chiều ---------------- */
+
+/** Hồ sơ tìm việc công khai — không chứa email/phone/file CV. */
+export interface CandidateProfileDto {
+  id: string;
+  displayName: string;
+  avatar?: string;
+  headline: string;
+  summary: string;
+  technologies: string[];
+  position: string;
+  yearsExperience: number;
+  city: string;
+  cityName: string;
+  workingForm: string;
+  expectedSalaryMin: number;
+  expectedSalaryMax: number;
+  expectedSalaryCurrency?: CurrencyCode;
+  isDiscoverable: boolean;
+  updatedAt?: string | null;
+}
+
+export interface CandidateCard extends CandidateProfileDto {
+  matchedSkills?: string[];
+  reason?: string;
+}
+
+export interface RecommendedCompany {
+  id: string;
+  companyName: string;
+  logo?: string;
+  cityName: string;
+  totalJob: number;
+  matchedJobCount: number;
+  matchedSkills: string[];
+  reason: string;
+  sampleJob?: { id: string; title: string } | null;
+}
+
+export type InvitationStatus = "pending" | "accepted" | "declined" | "withdrawn";
+
+export interface CandidateInvitation {
+  id: string;
+  message: string;
+  status: InvitationStatus;
+  createdAt: string | null;
+  respondedAt: string | null;
+  company: { id: string; companyName: string; logo?: string } | null;
+  job: {
+    id: string;
+    title: string;
+    position: string;
+    workingForm: string;
+    salaryMin: number;
+    salaryMax: number;
+    currency?: CurrencyCode;
+  } | null;
+}
+
+export interface CompanyInvitation {
+  id: string;
+  message: string;
+  status: InvitationStatus;
+  createdAt: string | null;
+  respondedAt: string | null;
+  job: { id: string; title: string } | null;
+  candidate: { displayName: string; avatar?: string };
+}
+
+export interface CompanyJobOption {
+  id: string;
+  title: string;
+  position?: string;
+}

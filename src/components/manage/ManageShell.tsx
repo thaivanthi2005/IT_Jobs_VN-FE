@@ -2,8 +2,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   FaBriefcase,
+  FaEnvelopeOpenText,
   FaFileLines,
+  FaIdCard,
   FaUser,
+  FaUsers,
 } from "react-icons/fa6";
 
 export type ManageNavItem = {
@@ -14,12 +17,17 @@ export type ManageNavItem = {
 
 export const userNav: ManageNavItem[] = [
   { label: "Thông tin cá nhân", href: "/user-manage/profile", Icon: FaUser },
+  { label: "Hồ sơ tìm việc", href: "/user-manage/candidate-profile", Icon: FaIdCard },
+  { label: "Công ty đề xuất", href: "/user-manage/recommended-companies", Icon: FaBriefcase },
+  { label: "Lời mời tuyển dụng", href: "/user-manage/invitations", Icon: FaEnvelopeOpenText },
   { label: "CV đã gửi", href: "/user-manage/cv/list", Icon: FaFileLines },
 ];
 
 export const companyNav: ManageNavItem[] = [
   { label: "Thông tin công ty", href: "/company-manage/profile", Icon: FaUser },
   { label: "Quản lý công việc", href: "/company-manage/job/list", Icon: FaBriefcase },
+  { label: "Tìm ứng viên", href: "/company-manage/candidates", Icon: FaUsers },
+  { label: "Lời mời đã gửi", href: "/company-manage/invitations", Icon: FaEnvelopeOpenText },
   { label: "Quản lý CV", href: "/company-manage/cv/list", Icon: FaFileLines },
 ];
 
