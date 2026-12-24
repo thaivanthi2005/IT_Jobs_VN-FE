@@ -55,6 +55,20 @@ export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   boost_refund: "Hoàn credit đẩy TOP",
 };
 
+export const TOPUP_ORDER_STATUS_LABELS: Record<string, string> = {
+  pending: "Chờ thanh toán",
+  paid: "Đã thanh toán",
+  failed: "Thất bại",
+  cancelled: "Đã hủy",
+};
+
+export const TOPUP_ORDER_STATUS_BADGES: Record<string, string> = {
+  pending: "badge-warning",
+  paid: "badge-success",
+  failed: "badge-danger",
+  cancelled: "badge-neutral",
+};
+
 export const TOPUP_FAILURE_REASONS: Record<string, string> = {
   invalid_signature: "Chữ ký thanh toán VNPay không hợp lệ!",
   order_not_found: "Không tìm thấy đơn nạp credit!",

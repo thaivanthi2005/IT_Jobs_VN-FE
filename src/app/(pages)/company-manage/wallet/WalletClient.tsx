@@ -12,7 +12,9 @@ import {
   FaBriefcase,
   FaCircleCheck,
   FaCreditCard,
+  FaEnvelope,
   FaReceipt,
+  FaRotate,
   FaWallet,
 } from "react-icons/fa6";
 import { Pagination } from "@/components/ui/Pagination";
@@ -20,6 +22,8 @@ import { API_URL } from "@/config/variable";
 import {
   POSTING_OPTIONS,
   TOPUP_FAILURE_REASONS,
+  TOPUP_ORDER_STATUS_BADGES,
+  TOPUP_ORDER_STATUS_LABELS,
   TRANSACTION_TYPE_LABELS,
 } from "@/config/credits";
 import { apiFetch } from "@/lib/api-fetch";
@@ -58,6 +62,37 @@ type NotificationItem = {
   createdAt: string;
 };
 
+type OrderStatus = "pending" | "paid" | "failed" | "cancelled";
+type OrderStatusFilter = "all" | OrderStatus;
+
+type TopupOrder = {
+  id: string;
+  txnRef: string;
+  packId: string;
+  packName: string;
+  credits: number;
+  amountVnd: number;
+  status: OrderStatus;
+  vnpTransactionNo: string;
+  vnpResponseCode: string;
+  vnpBankCode: string;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string;
+  expiresAt: string | null;
+  reconcileStatus: string;
+  lastReconciledAt: string | null;
+  createdAt: string;
+};
+
+const ORDER_FILTERS: Array<{ value: OrderStatusFilter; label: string }> = [
+  { value: "all", label: "Tất cả" },
+  { value: "pending", label: "Chờ thanh toán" },
+  { value: "paid", label: "Đã thanh toán" },
+  { value: "failed", label: "Thất bại" },
+  { value: "cancelled", label: "Đã hủy" },
+];
+
 export const WalletClient = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -76,6 +111,17 @@ export const WalletClient = () => {
   const [reloadKey, setReloadKey] = useState(0);
   const [pendingPack, setPendingPack] = useState<string | null>(null);
   const [markingRead, setMarkingRead] = useState(false);
+
+  /* Đơn nạp credit (lịch sử + đối soát VNPay + gửi lại biên nhận) */
+  const [orders, setOrders] = useState<TopupOrder[]>([]);
+  const [orderPage, setOrderPage] = useState(1);
+  const [orderTotalPage, setOrderTotalPage] = useState(0);
+  const [orderTotalRecord, setOrderTotalRecord] = useState(0);
+  const [orderStatus, setOrderStatus] = useState<OrderStatusFilter>("all");
+  const [orderCounts, setOrderCounts] = useState<Record<string, number>>({});
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [reconcilingId, setReconcilingId] = useState<string | null>(null);
+  const [resendingId, setResendingId] = useState<string | null>(null);
 
   const reload = useCallback(() => setReloadKey((value) => value + 1), []);
 
@@ -163,6 +209,87 @@ export const WalletClient = () => {
 
     return () => controller.abort();
   }, [txPage, reloadKey]);
+
+  /* Tải lịch sử đơn nạp credit */
+  useEffect(() => {
+    const controller = new AbortController();
+    setOrdersLoading(true);
+
+    const params = new URLSearchParams({
+      page: `${orderPage}`,
+      limitItems: "8",
+    });
+    if (orderStatus !== "all") params.set("status", orderStatus);
+
+    fetch(`${API_URL}/company/wallet/orders?${params.toString()}`, {
+      credentials: "include",
+      signal: controller.signal,
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.code !== "success") return;
+        setOrders(data.orders || []);
+        setOrderTotalPage(Number(data.totalPage) || 0);
+        setOrderTotalRecord(Number(data.totalRecord) || 0);
+        setOrderCounts(data.statusCounts || {});
+        if (typeof data.balance === "number") setBalance(data.balance);
+      })
+      .catch(() => undefined)
+      .finally(() => setOrdersLoading(false));
+
+    return () => controller.abort();
+  }, [orderPage, orderStatus, reloadKey]);
+
+  const handleReconcileOrder = async (order: TopupOrder) => {
+    if (reconcilingId) return;
+    setReconcilingId(order.id);
+    try {
+      const res = await apiFetch(`${API_URL}/company/wallet/orders/${order.id}/reconcile`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.code === "success") {
+        toast.success(data.message || "Đã xác nhận thanh toán với VNPay!");
+        if (typeof data.balance === "number") setBalance(data.balance);
+        reload();
+      } else {
+        toast.error(data.message || "Chưa thể xác nhận thanh toán với VNPay!");
+        if (data.order?.id) {
+          setOrders((prev) =>
+            prev.map((item) =>
+              item.id === data.order.id ? { ...item, ...data.order } : item
+            )
+          );
+        }
+      }
+    } catch {
+      toast.error("Không kết nối được máy chủ!");
+    } finally {
+      setReconcilingId(null);
+    }
+  };
+
+  const handleResendReceipt = async (order: TopupOrder) => {
+    if (resendingId) return;
+    setResendingId(order.id);
+    try {
+      const res = await apiFetch(`${API_URL}/company/wallet/orders/${order.id}/receipt`, {
+        method: "POST",
+        credentials: "include",
+      });
+      const data = await res.json();
+      if (data.code === "success") {
+        toast.success(data.message || "Đã gửi lại biên nhận nạp credit!");
+      } else {
+        toast.error(data.message || "Không thể gửi email biên nhận!");
+      }
+    } catch {
+      toast.error("Không kết nối được máy chủ!");
+    } finally {
+      setResendingId(null);
+    }
+  };
 
   const handleTopup = async (pack: TopupPack) => {
     if (pendingPack) return;
@@ -339,6 +466,171 @@ export const WalletClient = () => {
               );
             })}
           </div>
+        </section>
+
+        {/* ===== Lịch sử đơn nạp credit ===== */}
+        <section className="surface p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="inline-flex items-center gap-2 font-display text-[15px] font-bold text-ink-900 dark:text-white">
+              <FaCreditCard className="text-brand-600 dark:text-brand-400" aria-hidden="true" />
+              Lịch sử đơn nạp credit
+            </h2>
+            <span className="text-[12px] text-ink-500 dark:text-ink-400">
+              {orderTotalRecord} đơn
+              {Number(orderCounts.paid || 0) > 0 && (
+                <>
+                  {" "}· Đã thanh toán: {Number(orderCounts.paid || 0)} đơn
+                </>
+              )}
+            </span>
+          </div>
+
+          <div className="mt-4 flex flex-wrap gap-2">
+            {ORDER_FILTERS.map((item) => {
+              const active = orderStatus === item.value;
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => {
+                    setOrderStatus(item.value);
+                    setOrderPage(1);
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[12px] font-semibold transition-colors ${
+                    active
+                      ? "border-brand-600 bg-brand-600 text-white"
+                      : "border-ink-200 text-ink-600 hover:border-brand-300 dark:border-ink-700 dark:text-ink-300 dark:hover:border-brand-600"
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`rounded-full px-1.5 text-[10.5px] font-bold ${
+                      active
+                        ? "bg-white/20 text-white"
+                        : "bg-ink-100 text-ink-500 dark:bg-ink-800 dark:text-ink-400"
+                    }`}
+                  >
+                    {Number(orderCounts[item.value] || 0)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {ordersLoading && orders.length === 0 ? (
+            <div className="mt-4 space-y-2">
+              {Array.from({ length: 3 }).map((_, index) => (
+                <div key={index} className="h-20 animate-pulse rounded-xl bg-ink-100 dark:bg-ink-800" />
+              ))}
+            </div>
+          ) : orders.length === 0 ? (
+            <p className="mt-4 rounded-xl border border-dashed border-ink-200 px-4 py-8 text-center text-[13px] text-ink-500 dark:border-ink-700 dark:text-ink-400">
+              {orderStatus === "all"
+                ? "Chưa có đơn nạp credit nào. Chọn gói ở trên để nạp qua VNPay."
+                : "Không có đơn nạp nào ở trạng thái này."}
+            </p>
+          ) : (
+            <ul className="mt-4 space-y-3">
+              {orders.map((order) => (
+                <li
+                  key={order.id}
+                  className="rounded-xl border border-ink-200 p-4 dark:border-ink-700"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[13px] font-bold text-ink-900 dark:text-white">
+                          {order.packName || order.packId}
+                        </p>
+                        <span
+                          className={
+                            TOPUP_ORDER_STATUS_BADGES[order.status] || "badge-neutral"
+                          }
+                        >
+                          {TOPUP_ORDER_STATUS_LABELS[order.status] || order.status}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[12px] text-ink-500 dark:text-ink-400">
+                        +{formatCredit(order.credits)} · {formatVnd(order.amountVnd)} · Tạo lúc{" "}
+                        {formatDateTime(order.createdAt)}
+                      </p>
+
+                      {order.status === "paid" && (
+                        <p className="mt-1 break-words text-[11.5px] text-ink-400">
+                          Đã thanh toán lúc {formatDateTime(order.paidAt)}
+                          {order.vnpTransactionNo
+                            ? ` · Mã GD VNPay: ${order.vnpTransactionNo}`
+                            : ""}
+                          {order.vnpBankCode ? ` · Ngân hàng: ${order.vnpBankCode}` : ""}
+                        </p>
+                      )}
+                      {order.status === "pending" && (
+                        <p className="mt-1 text-[11.5px] text-ink-400">
+                          {order.expiresAt
+                            ? `Vui lòng hoàn tất thanh toán trước ${formatDateTime(order.expiresAt)}. `
+                            : ""}
+                          Đơn quá hạn sẽ tự động hủy. Nếu đã thanh toán, hãy bấm &quot;Kiểm tra thanh toán&quot;.
+                        </p>
+                      )}
+                      {order.status === "failed" && (
+                        <p className="mt-1 text-[11.5px] text-danger-600 dark:text-danger-400">
+                          Giao dịch VNPay không thành công
+                          {order.vnpResponseCode ? ` (mã ${order.vnpResponseCode})` : ""}. Bạn có
+                          thể tạo đơn nạp mới.
+                        </p>
+                      )}
+                      {order.status === "cancelled" && (
+                        <p className="mt-1 text-[11.5px] text-ink-400">
+                          Đơn đã bị hủy{order.cancelledAt ? ` lúc ${formatDateTime(order.cancelledAt)}` : ""} do
+                          quá hạn thanh toán. Nếu bạn đã thanh toán, hãy bấm &quot;Kiểm tra thanh
+                          toán&quot; để được cộng credit.
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex shrink-0 flex-wrap gap-2">
+                      {order.status !== "paid" && (
+                        <button
+                          type="button"
+                          onClick={() => handleReconcileOrder(order)}
+                          disabled={reconcilingId !== null}
+                          className="btn-outline btn-sm disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          <FaRotate
+                            className={`text-[11px] ${
+                              reconcilingId === order.id ? "animate-spin" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {reconcilingId === order.id
+                            ? "Đang kiểm tra…"
+                            : "Kiểm tra thanh toán"}
+                        </button>
+                      )}
+                      {order.status === "paid" && (
+                        <button
+                          type="button"
+                          onClick={() => handleResendReceipt(order)}
+                          disabled={resendingId !== null}
+                          className="btn-outline btn-sm disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          <FaEnvelope className="text-[11px]" aria-hidden="true" />
+                          {resendingId === order.id ? "Đang gửi…" : "Gửi lại biên nhận"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <Pagination
+            page={orderPage}
+            totalPage={orderTotalPage}
+            onChange={setOrderPage}
+            className="mt-6"
+          />
         </section>
 
         {/* ===== Thông báo ===== */}
