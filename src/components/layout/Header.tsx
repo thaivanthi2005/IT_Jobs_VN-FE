@@ -29,7 +29,7 @@ export const Header = () => {
   const [showMenu, setShowMenu] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
-  const { isLogin, infoUser, infoCompany } = useAuth();
+  const { isLogin, infoUser, infoCompany, infoAdmin } = useAuth();
   const pathname = usePathname();
 
   const items = menuList;
@@ -77,10 +77,16 @@ export const Header = () => {
 
   const mobileFooter = isLogin ? (
     <Link
-      href={infoCompany ? "/company-manage/profile" : "/user-manage/profile"}
+      href={
+        infoAdmin
+          ? "/admin-manage/dashboard"
+          : infoCompany
+          ? "/company-manage/profile"
+          : "/user-manage/profile"
+      }
       className="btn-primary w-full"
     >
-      {infoUser?.fullName || infoCompany?.companyName || "Tài khoản của tôi"}
+      {infoUser?.fullName || infoCompany?.companyName || infoAdmin?.fullName || "Tài khoản của tôi"}
     </Link>
   ) : (
     <GuestAccount variant="mobile" />

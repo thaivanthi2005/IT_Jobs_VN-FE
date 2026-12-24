@@ -4,14 +4,14 @@ import { jwtVerify } from "jose";
 import { contentSecurityPolicy } from "@/lib/content-security-policy";
 
 /**
- * Route guard for the two management areas.
+ * Route guard for the management areas (candidate, employer, admin).
  *
- * The backend signs the JWT with a `role` claim (`user` or `company`) and stores
- * it in an httpOnly cookie named `token` for both account types. Checking only
- * that the cookie existed was not enough: a signed-in candidate could open
- * `/company-manage/*`, land in a page whose data fetch returns nothing, and sit
- * on a skeleton forever because the component renders a loading state when its
- * own entity is null.
+ * The backend signs the JWT with a `role` claim (`user`, `company` or `admin`)
+ * and stores it in an httpOnly cookie named `token` for every account type.
+ * Checking only that the cookie existed was not enough: a signed-in candidate
+ * could open `/company-manage/*`, land in a page whose data fetch returns
+ * nothing, and sit on a skeleton forever because the component renders a
+ * loading state when its own entity is null.
  *
  * This verifies the signature and the role, so each area only loads for the
  * account type it belongs to. A failed verification is treated as "not signed
@@ -22,12 +22,24 @@ import { contentSecurityPolicy } from "@/lib/content-security-policy";
 const LOGIN_FOR = {
   user: "/user/login",
   company: "/company/login",
+  admin: "/admin/login",
 } as const;
 
 type Area = keyof typeof LOGIN_FOR;
 
+/** Landing page of each account type after signing in. */
+const HOME_FOR: Record<string, string> = {
+  user: "/user-manage/profile",
+  company: "/company-manage/profile",
+  admin: "/admin-manage/dashboard",
+};
+
 const areaOf = (pathname: string): Area =>
-  pathname.startsWith("/company-manage") ? "company" : "user";
+  pathname.startsWith("/company-manage")
+    ? "company"
+    : pathname.startsWith("/admin-manage")
+    ? "admin"
+    : "user";
 
 const secret = () => {
   const value = process.env.JWT_SECRET;
@@ -56,11 +68,10 @@ async function guardManagementArea(request: NextRequest) {
       }
 
       if (payload.role === area) return null;
-      /* Signed in, but as the other account type: send them to their own area
+      /* Signed in, but as another account type: send them to their own area
          instead of a login page they do not need. */
-      const home =
-        payload.role === "company" ? "/company-manage/profile" : "/user-manage/profile";
-      return NextResponse.redirect(new URL(home, request.url));
+      const home = HOME_FOR[`${payload.role ?? ""}`];
+      return NextResponse.redirect(new URL(home || LOGIN_FOR[area], request.url));
     } catch {
       /* expired or tampered token — fall through to the login redirect */
     }
@@ -78,7 +89,7 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
 
   const path = request.nextUrl.pathname;
-  const guarded = /^\/(user|company)-manage(?:\/|$)/.test(path);
+  const guarded = /^\/(user|company|admin)-manage(?:\/|$)/.test(path);
   const redirect = guarded ? await guardManagementArea(request) : null;
   const response = redirect || NextResponse.next({ request: { headers: requestHeaders } });
   response.headers.set("Content-Security-Policy", csp);

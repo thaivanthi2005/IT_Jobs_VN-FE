@@ -53,6 +53,7 @@ export const TRANSACTION_TYPE_LABELS: Record<string, string> = {
   boost_daily: "Đẩy TOP theo ngày",
   boost_prepaid: "Đẩy TOP trả trước",
   boost_refund: "Hoàn credit đẩy TOP",
+  admin_refund: "Cộng credit thủ công",
 };
 
 export const TOPUP_ORDER_STATUS_LABELS: Record<string, string> = {

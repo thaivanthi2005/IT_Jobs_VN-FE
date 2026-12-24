@@ -2,6 +2,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   FaBriefcase,
+  FaBuilding,
+  FaChartLine,
+  FaClipboardList,
+  FaCreditCard,
   FaEnvelopeOpenText,
   FaFileLines,
   FaIdCard,
@@ -9,11 +13,14 @@ import {
   FaUsers,
   FaWallet,
 } from "react-icons/fa6";
+import { ADMIN_PERMISSIONS } from "@/config/admin";
 
 export type ManageNavItem = {
   label: string;
   href: string;
   Icon: typeof FaUser;
+  /** Quyền quản trị cần có để thấy mục này (chỉ dùng cho `adminNav`). */
+  permission?: string;
 };
 
 export const userNav: ManageNavItem[] = [
@@ -31,6 +38,51 @@ export const companyNav: ManageNavItem[] = [
   { label: "Tìm ứng viên", href: "/company-manage/candidates", Icon: FaUsers },
   { label: "Lời mời đã gửi", href: "/company-manage/invitations", Icon: FaEnvelopeOpenText },
   { label: "Quản lý CV", href: "/company-manage/cv/list", Icon: FaFileLines },
+];
+
+export const adminNav: ManageNavItem[] = [
+  {
+    label: "Tổng quan",
+    href: "/admin-manage/dashboard",
+    Icon: FaChartLine,
+    permission: ADMIN_PERMISSIONS.DASHBOARD_VIEW,
+  },
+  {
+    label: "Ứng viên",
+    href: "/admin-manage/users",
+    Icon: FaUsers,
+    permission: ADMIN_PERMISSIONS.ACCOUNTS_READ,
+  },
+  {
+    label: "Nhà tuyển dụng",
+    href: "/admin-manage/companies",
+    Icon: FaBuilding,
+    permission: ADMIN_PERMISSIONS.ACCOUNTS_READ,
+  },
+  {
+    label: "Tin tuyển dụng",
+    href: "/admin-manage/jobs",
+    Icon: FaBriefcase,
+    permission: ADMIN_PERMISSIONS.JOBS_READ,
+  },
+  {
+    label: "Đơn nạp credit",
+    href: "/admin-manage/orders",
+    Icon: FaCreditCard,
+    permission: ADMIN_PERMISSIONS.ORDERS_READ,
+  },
+  {
+    label: "Sổ cái credit",
+    href: "/admin-manage/credits",
+    Icon: FaWallet,
+    permission: ADMIN_PERMISSIONS.CREDITS_READ,
+  },
+  {
+    label: "Nhật ký thao tác",
+    href: "/admin-manage/audit-logs",
+    Icon: FaClipboardList,
+    permission: ADMIN_PERMISSIONS.AUDIT_READ,
+  },
 ];
 
 export const ManageShell = ({

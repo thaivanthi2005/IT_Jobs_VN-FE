@@ -7,8 +7,11 @@ import {
   FaArrowRightFromBracket,
   FaBriefcase,
   FaChevronDown,
+  FaCreditCard,
   FaFileLines,
+  FaShieldHalved,
   FaUser,
+  FaUsers,
 } from "react-icons/fa6";
 import { useAuth } from "@/hooks/useAuth";
 import { API_URL } from "@/config/variable";
@@ -20,7 +23,7 @@ const menuItemClass =
   "flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] font-medium text-ink-600 transition-colors duration-150 hover:bg-brand-50 hover:text-brand-700 dark:text-ink-300 dark:hover:bg-ink-800 dark:hover:text-brand-300";
 
 export const HeaderAccount = () => {
-  const { isLogin, infoUser, infoCompany, loading } = useAuth();
+  const { isLogin, infoUser, infoCompany, infoAdmin, loading } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const pathname = usePathname();
@@ -32,15 +35,19 @@ export const HeaderAccount = () => {
   const handleLogout = async () => {
     if (loggingOut) return;
     setLoggingOut(true);
+    const isAdmin = Boolean(infoAdmin);
     try {
-      const response = await apiFetch(`${API_URL}/auth/logout`, { method: "POST" });
+      const response = await apiFetch(
+        `${API_URL}${isAdmin ? "/admin/logout" : "/auth/logout"}`,
+        { method: "POST" }
+      );
       const data = await response.json();
       if (!response.ok || data.code !== "success") {
         toast.error(data.message || "Không thể đăng xuất. Vui lòng thử lại!");
         return;
       }
       try { window.sessionStorage.removeItem("pending2fa"); } catch { /* storage may be blocked */ }
-      window.location.assign("/");
+      window.location.assign(isAdmin ? "/admin/login" : "/");
     } catch {
       toast.error("Không thể đăng xuất. Vui lòng thử lại!");
     } finally {
@@ -56,9 +63,16 @@ export const HeaderAccount = () => {
     return <GuestAccount />;
   }
 
-  const displayName = infoUser?.fullName || infoCompany?.companyName || "Tài khoản";
+  const isAdmin = Boolean(infoAdmin);
   const isCompany = Boolean(infoCompany);
-  const managePath = isCompany ? "/company-manage/profile" : "/user-manage/profile";
+  const roleLabel = isAdmin ? "Quản trị viên" : isCompany ? "Nhà tuyển dụng" : "Ứng viên";
+  const displayName =
+    infoAdmin?.fullName || infoUser?.fullName || infoCompany?.companyName || "Tài khoản";
+  const managePath = isAdmin
+    ? "/admin-manage/dashboard"
+    : isCompany
+    ? "/company-manage/profile"
+    : "/user-manage/profile";
 
   return (
     <div
@@ -80,6 +94,8 @@ export const HeaderAccount = () => {
               alt=""
               className="h-full w-full object-cover"
             />
+          ) : isAdmin ? (
+            <FaShieldHalved className="text-[11px]" aria-hidden="true" />
           ) : (
             displayName.slice(0, 1).toUpperCase()
           )}
@@ -98,12 +114,31 @@ export const HeaderAccount = () => {
                 {displayName}
               </p>
               <p className="mt-0.5 truncate text-[11px] text-ink-400">
-                {isCompany ? "Nhà tuyển dụng" : "Ứng viên"}
+                {infoAdmin ? `${infoAdmin.roleLabel} · ${infoAdmin.email}` : roleLabel}
               </p>
             </div>
 
             <div className="pt-1.5">
-              {isCompany ? (
+              {isAdmin ? (
+                <>
+                  <Link href="/admin-manage/dashboard" className={menuItemClass}>
+                    <FaShieldHalved className="text-[11px]" aria-hidden="true" />
+                    Tổng quan quản trị
+                  </Link>
+                  <Link href="/admin-manage/users" className={menuItemClass}>
+                    <FaUsers className="text-[11px]" aria-hidden="true" />
+                    Quản lý tài khoản
+                  </Link>
+                  <Link href="/admin-manage/jobs" className={menuItemClass}>
+                    <FaBriefcase className="text-[11px]" aria-hidden="true" />
+                    Kiểm duyệt tin tuyển dụng
+                  </Link>
+                  <Link href="/admin-manage/orders" className={menuItemClass}>
+                    <FaCreditCard className="text-[11px]" aria-hidden="true" />
+                    Đơn nạp &amp; đối soát
+                  </Link>
+                </>
+              ) : isCompany ? (
                 <>
                   <Link href="/company-manage/profile" className={menuItemClass}>
                     <FaUser className="text-[11px]" aria-hidden="true" />

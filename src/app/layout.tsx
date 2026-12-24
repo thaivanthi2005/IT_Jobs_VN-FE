@@ -4,6 +4,7 @@ import { Toaster } from "sonner";
 import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { SiteChrome } from "@/components/layout/SiteChrome";
 import { ThemeScript } from "@/components/ui/ThemeToggle";
 import { CurrencyProvider } from "@/components/currency/CurrencyProvider";
 import { CURRENCY_STORAGE_KEY, isCurrencyCode } from "@/lib/currency";
@@ -66,13 +67,9 @@ export default async function RootLayout({
         </a>
 
         <CurrencyProvider initialCurrency={initialCurrency}>
-          <Header />
-
-          <main id="main-content" className="w-full flex-1">
+          <SiteChrome header={<Header />} footer={<Footer />}>
             {children}
-          </main>
-
-          <Footer />
+          </SiteChrome>
         </CurrencyProvider>
 
         <Toaster

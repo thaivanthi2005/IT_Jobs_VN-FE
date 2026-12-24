@@ -2,12 +2,13 @@
 import { useEffect, useState, useCallback } from "react";
 import { usePathname } from "next/navigation";
 import { API_URL } from "@/config/variable";
-import type { InfoCompany, InfoUser } from "@/types/api";
+import type { AdminInfo, InfoCompany, InfoUser } from "@/types/api";
 
 export const useAuth = () => {
   const [isLogin, setIsLogin] = useState(false);
   const [infoUser, setInfoUser] = useState<InfoUser | null>(null);
   const [infoCompany, setInfoCompany] = useState<InfoCompany | null>(null);
+  const [infoAdmin, setInfoAdmin] = useState<AdminInfo | null>(null);
   const [loading, setLoading] = useState(true);
   const pathname = usePathname();
 
@@ -24,16 +25,19 @@ export const useAuth = () => {
           setIsLogin(true);
           setInfoUser(data.infoUser ?? null);
           setInfoCompany(data.infoCompany ?? null);
+          setInfoAdmin(data.infoAdmin ?? null);
         } else {
           setIsLogin(false);
           setInfoUser(null);
           setInfoCompany(null);
+          setInfoAdmin(null);
         }
       })
       .catch(() => {
         setIsLogin(false);
         setInfoUser(null);
         setInfoCompany(null);
+        setInfoAdmin(null);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -42,5 +46,5 @@ export const useAuth = () => {
     refresh();
   }, [pathname, refresh]);
 
-  return { isLogin, infoUser, infoCompany, loading, refresh };
+  return { isLogin, infoUser, infoCompany, infoAdmin, loading, refresh };
 };
