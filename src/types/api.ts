@@ -50,6 +50,20 @@ export interface JobCard {
   workingForm: string;
   companyCity?: string;
   technologies: string[];
+  /* Tin đang đẩy TOP (boostUntil > now) — dùng để hiện badge TOP */
+  boosted?: boolean;
+  boostUntil?: string | null;
+  /* Thông tin quản lý tin của nhà tuyển dụng */
+  status?: "active" | "expired" | "removed";
+  durationDays?: number;
+  postingCredits?: number;
+  expiresAt?: string | null;
+  createdAt?: string;
+  boostMode?: "none" | "daily" | "prepaid";
+  boostStartedAt?: string | null;
+  boostPackageDays?: number;
+  boostCreditsPaid?: number;
+  autoRenewBoost?: boolean;
 }
 
 export interface JobDetail {

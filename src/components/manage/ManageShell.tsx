@@ -7,6 +7,7 @@ import {
   FaIdCard,
   FaUser,
   FaUsers,
+  FaWallet,
 } from "react-icons/fa6";
 
 export type ManageNavItem = {
@@ -26,6 +27,7 @@ export const userNav: ManageNavItem[] = [
 export const companyNav: ManageNavItem[] = [
   { label: "Thông tin công ty", href: "/company-manage/profile", Icon: FaUser },
   { label: "Quản lý công việc", href: "/company-manage/job/list", Icon: FaBriefcase },
+  { label: "Ví credit", href: "/company-manage/wallet", Icon: FaWallet },
   { label: "Tìm ứng viên", href: "/company-manage/candidates", Icon: FaUsers },
   { label: "Lời mời đã gửi", href: "/company-manage/invitations", Icon: FaEnvelopeOpenText },
   { label: "Quản lý CV", href: "/company-manage/cv/list", Icon: FaFileLines },

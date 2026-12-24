@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { apiFetch } from "@/lib/api-fetch";
 import { FaCircleExclamation, FaTrashCan, FaXmark } from "react-icons/fa6";
 
@@ -10,12 +10,22 @@ export const ButtonDelete = ({
   label,
   onDeleteSuccess,
   className = "btn-danger btn-sm",
+  title = "Xác nhận xoá",
+  description,
+  confirmLabel = "Xoá",
+  pendingLabel = "Đang xoá…",
+  onDeleted,
 }: {
   api: string;
   item: { id: string; title?: string; jobTitle?: string };
   label?: string;
   onDeleteSuccess: (id: string) => void;
   className?: string;
+  title?: string;
+  description?: ReactNode;
+  confirmLabel?: string;
+  pendingLabel?: string;
+  onDeleted?: (data: { message?: string; balance?: number; refund?: unknown }) => void;
 }) => {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -34,6 +44,7 @@ export const ButtonDelete = ({
         return;
       }
       onDeleteSuccess(item.id);
+      onDeleted?.(data);
       setOpen(false);
     } catch {
       setError("Không kết nối được máy chủ!");
@@ -75,12 +86,18 @@ export const ButtonDelete = ({
               id="delete-dialog-title"
               className="mt-4 font-display text-base font-bold text-ink-900 dark:text-white"
             >
-              Xác nhận xoá
+              {title}
             </h2>
-            <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500 dark:text-ink-400">
-              Bạn có chắc muốn xoá <span className="font-semibold text-ink-700 dark:text-ink-200">{name}</span>?
-              Hành động này không thể hoàn tác.
-            </p>
+            {description ? (
+              <div className="mt-1.5 text-[13px] leading-relaxed text-ink-500 dark:text-ink-400">
+                {description}
+              </div>
+            ) : (
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-500 dark:text-ink-400">
+                Bạn có chắc muốn xoá <span className="font-semibold text-ink-700 dark:text-ink-200">{name}</span>?
+                Hành động này không thể hoàn tác.
+              </p>
+            )}
 
             {error && (
               <p className="mt-3 rounded-lg bg-danger-50 px-3 py-2 text-[12px] font-medium text-danger-700 dark:bg-danger-950/40 dark:text-danger-400">
@@ -98,7 +115,7 @@ export const ButtonDelete = ({
                 disabled={pending}
                 className="btn-danger btn-sm"
               >
-                {pending ? "Đang xoá…" : "Xoá"}
+                {pending ? pendingLabel : confirmLabel}
               </button>
             </div>
           </div>

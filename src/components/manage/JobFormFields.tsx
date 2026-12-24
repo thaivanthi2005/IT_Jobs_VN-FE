@@ -1,6 +1,7 @@
 "use client";
 
 import { positionList, workingFormList } from "@/config/variable";
+import { POSTING_OPTIONS } from "@/config/credits";
 import type { FieldErrors } from "@/types/forms";
 import { CURRENCY_OPTIONS, isCurrencyCode, type CurrencyCode } from "@/lib/currency";
 
@@ -14,6 +15,7 @@ export type JobFormValues = {
   technologies: string;
   description: string;
   images: string[];
+  durationDays: number;
 };
 
 export const emptyValues: JobFormValues = {
@@ -26,16 +28,19 @@ export const emptyValues: JobFormValues = {
   technologies: "",
   description: "",
   images: [],
+  durationDays: 30,
 };
 
 export const BasicFields = ({
   values,
   errors,
   onChange,
+  isEdit = false,
 }: {
   values: JobFormValues;
   errors: FieldErrors;
   onChange: <K extends keyof JobFormValues>(key: K, value: JobFormValues[K]) => void;
+  isEdit?: boolean;
 }) => (
   <div className="mt-5 grid gap-5 sm:grid-cols-2">
     <div className="sm:col-span-2">
@@ -73,6 +78,30 @@ export const BasicFields = ({
       </p>
       {errors.currency && <p className="mt-1.5 text-[12px] font-medium text-danger-600">{errors.currency}</p>}
     </div>
+
+    {!isEdit && (
+      <div className="sm:col-span-2">
+        <label htmlFor="durationDays" className="field-label">
+          Thời hạn đăng tin
+        </label>
+        <select
+          id="durationDays"
+          value={String(values.durationDays)}
+          onChange={(event) => onChange("durationDays", Number(event.target.value))}
+          className="field-select h-11 sm:max-w-xs"
+        >
+          {POSTING_OPTIONS.map((option) => (
+            <option key={option.days} value={option.days}>
+              {option.days} ngày — {option.credits} credit
+            </option>
+          ))}
+        </select>
+        <p className="mt-1.5 text-[11.5px] text-ink-500 dark:text-ink-400">
+          Credit được trừ từ ví khi tạo tin (30 ngày = 49 credit, 60 ngày = 79 credit).
+          Credit đăng tin không được hoàn khi gỡ tin.
+        </p>
+      </div>
+    )}
 
     <div>
       <label htmlFor="salaryMin" className="field-label">

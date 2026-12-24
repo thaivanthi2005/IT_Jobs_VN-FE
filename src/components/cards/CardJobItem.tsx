@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   FaArrowUpRightFromSquare,
+  FaBolt,
   FaBriefcase,
   FaLocationDot,
   FaUserTie,
@@ -40,6 +41,12 @@ export const CardJobBody = ({ item }: { item: JobCardType }) => (
     </div>
 
     <div className="mt-4 flex flex-wrap gap-1.5">
+      {item.boosted && (
+        <span className="badge-warning">
+          <FaBolt className="text-[10px]" aria-hidden="true" />
+          TOP
+        </span>
+      )}
       <span className="badge-brand">
         <FaUserTie className="text-[10px]" aria-hidden="true" />
         {getPositionLabel(item.position)}

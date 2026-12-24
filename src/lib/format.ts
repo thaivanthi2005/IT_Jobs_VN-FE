@@ -14,6 +14,36 @@ export const formatSalary = (
   return `${fmt(min)} – ${fmt(max)} ${currency}`;
 };
 
+export const formatVnd = (value: number) =>
+  `${Number(value || 0).toLocaleString("vi-VN", { maximumFractionDigits: 0 })}đ`;
+
+export const formatCredit = (value: number) =>
+  `${Number(value || 0).toLocaleString("vi-VN", { maximumFractionDigits: 0 })} credit`;
+
+export const formatDateTime = (value?: string | null) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+export const formatDate = (value?: string | null) => {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+};
+
 export const getSalaryDisplay = (
   min: number,
   max: number,

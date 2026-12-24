@@ -32,6 +32,7 @@ export const FormEdit = ({ id }: { id: string }) => {
           technologies: (job.technologies || []).join(", "),
           description: job.description || "",
           images: job.images || [],
+          durationDays: Number(job.durationDays) === 60 ? 60 : 30,
         });
       })
       .catch(() => setError("Không kết nối được máy chủ!"));

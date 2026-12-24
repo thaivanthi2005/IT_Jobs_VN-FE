@@ -62,6 +62,7 @@ export const JobForm = ({ jobId, initial }: { jobId?: string; initial?: JobFormV
     formData.append("workingForm", values.workingForm);
     formData.append("technologies", values.technologies.trim());
     formData.append("description", description);
+    formData.append("durationDays", String(values.durationDays || 30));
     newFiles.forEach((file) => formData.append("images", file));
 
     setPending(true);
@@ -96,7 +97,7 @@ export const JobForm = ({ jobId, initial }: { jobId?: string; initial?: JobFormV
           <h2 className="font-display text-[15px] font-bold text-ink-900 dark:text-white">
             Thông tin cơ bản
           </h2>
-          <BasicFields values={values} errors={errors} onChange={set} />
+          <BasicFields values={values} errors={errors} onChange={set} isEdit={Boolean(jobId)} />
         </div>
 
         <div className="surface p-6 sm:p-8">
